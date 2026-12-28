@@ -1,0 +1,1842 @@
+<!DOCTYPE html>
+<html lang="en" class="h-full">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#4f46e5" />
+  <title>PulseHub v4.1 — Finance, Loans, Freelance &amp; Curated Feed PWA</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            brand: { 50: '#eef2ff', 100: '#e0e7ff', 500: '#6366f1', 600: '#4f46e5', 700: '#4338ca' }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .line-clamp-2 { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .line-clamp-3 { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+    .tabular { font-variant-numeric: tabular-nums; }
+  </style>
+</head>
+<body class="min-h-full bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 transition-colors duration-200">
+  <div id="app" class="flex min-h-screen flex-col">
+    <!-- Top Sticky Header -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/90 bg-white/90 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/90">
+      <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <!-- Brand -->
+        <div class="flex items-center gap-3">
+          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-600 to-violet-600 text-sm font-extrabold text-white shadow-sm">PH</div>
+          <div class="leading-tight">
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold tracking-tight text-slate-900 dark:text-white sm:text-base">PulseHub</span>
+              <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">v4.1</span>
+            </div>
+            <p class="hidden text-[11px] text-slate-500 dark:text-slate-400 sm:block">Finance · Loans · Freelance · Curated Feed</p>
+          </div>
+        </div>
+
+        <!-- Primary Nav (Desktop) -->
+        <nav id="primary-nav-desktop" class="hidden items-center gap-1 rounded-xl bg-slate-100 p-1 dark:bg-slate-800 md:flex" aria-label="Primary"></nav>
+
+        <!-- Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <button id="btn-sync" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700" title="Dual-Sheet Apps Script Sync">
+            <svg class="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span class="hidden sm:inline">Sync</span>
+          </button>
+          <button id="btn-data" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700" title="Backup, Import & Local Data Management">
+            <svg class="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+            <span class="hidden sm:inline">Data</span>
+          </button>
+          <button id="btn-theme" type="button" class="inline-flex h-8 w-8 items-center justify-center rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-amber-300 dark:hover:bg-slate-700" title="Toggle Dark Mode" aria-label="Toggle Dark Mode">
+            <svg id="icon-moon" class="h-4 w-4 dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            <svg id="icon-sun" class="hidden h-4 w-4 dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          </button>
+          <button id="btn-quick-add" type="button" class="inline-flex items-center gap-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white shadow-sm hover:bg-indigo-700" title="Quick Add (N)">
+            <span>+ Add</span>
+            <kbd class="hidden rounded bg-indigo-500/80 px-1 py-0.5 text-[10px] font-medium lg:inline">N</kbd>
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile Primary Nav -->
+      <div class="border-t border-slate-100 px-4 py-2 dark:border-slate-800 md:hidden">
+        <nav id="primary-nav-mobile" class="no-scrollbar flex items-center gap-1.5 overflow-x-auto" aria-label="Primary mobile"></nav>
+      </div>
+
+      <!-- Contextual Sub-Nav -->
+      <div id="sub-nav-wrap" class="hidden border-t border-slate-100 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-900/50">
+        <div class="mx-auto max-w-7xl px-4 py-2 sm:px-6">
+          <nav id="sub-nav" class="no-scrollbar flex items-center gap-1.5 overflow-x-auto" aria-label="Sub navigation"></nav>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global Trial / Due Alert Banner -->
+    <div id="alert-banner" class="hidden border-b border-amber-200 bg-amber-50 dark:border-amber-900/60 dark:bg-amber-950/50"></div>
+
+    <!-- Main Content -->
+    <main id="main-content" class="mx-auto w-full max-w-7xl flex-1 px-4 py-5 sm:px-6 sm:py-6"></main>
+
+    <!-- Footer -->
+    <footer class="border-t border-slate-200/80 bg-white/60 py-4 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900/40 dark:text-slate-400">
+      <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-4 sm:flex-row sm:px-6">
+        <span>PulseHub v4.1 · Synced baseline: <strong>Dec 28, 2026</strong> (109 txns · 16 feed posts · 5/13 portfolio tasks done)</span>
+        <span class="flex items-center gap-3">
+          <span>Shortcuts: <kbd class="rounded border border-slate-300 px-1 py-0.5 text-[10px] dark:border-slate-700">N</kbd> Quick Add · <kbd class="rounded border border-slate-300 px-1 py-0.5 text-[10px] dark:border-slate-700">/</kbd> Search Txns</span>
+        </span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Modal Root -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"></div>
+
+  <!-- Toast Root -->
+  <div id="toast-root" class="pointer-events-none fixed bottom-4 right-4 z-[60] flex max-w-sm flex-col gap-2"></div>
+
+  <script>
+    // =========================================================================
+    // PulseHub v4.0 — Unified State & Verified Seed Data (Synced Dec 28, 2026)
+    // =========================================================================
+    const STORAGE_KEY = 'pulsehub_v4_state';
+    const TODAY = '2026-12-28';
+
+    const APPS_SCRIPT_CODE = `// PulseHub v4 Dual-Sheet Bridge — Deploy as Web App (Execute as: Me, Access: Anyone)
+const FINANCE_SHEET_ID = "1Uczn9tlas9WHaw7XJTQkoi3M9fkavzc8f9t-CgSbyTM";
+const FEED_SHEET_ID = "1oZc36EqXfk-9SWjGJnSzBk5jGu0dvIb4mCBy3PKmJSU";
+
+function doGet() {
+  const finSS = SpreadsheetApp.openById(FINANCE_SHEET_ID);
+  const feedSS = SpreadsheetApp.openById(FEED_SHEET_ID);
+
+  // 1. Transactions
+  const txRows = finSS.getSheetByName("Transactions").getDataRange().getValues();
+  txRows.shift();
+  const transactions = txRows.filter(r => r[0]).map((r, i) => ({
+    id: "tx_s_" + i,
+    date: Utilities.formatDate(new Date(r[0]), "Asia/Kolkata", "yyyy-MM-dd"),
+    description: String(r[1] || ""),
+    category: String(r[2] || "Other"),
+    type: String(r[3] || "Expense"),
+    account: String(r[4] || ""),
+    amount: Number(r[5]) || 0,
+    currency: String(r[6] || "INR"),
+    refId: String(r[7] || ""),
+    notes: String(r[9] || "")
+  }));
+
+  // 2. Curated Feed
+  const fdRows = feedSS.getSheetByName("Curated Feed").getDataRange().getValues();
+  fdRows.shift();
+  const curatedFeed = fdRows.filter(r => r[0]).map(r => ({
+    id: String(r[0]),
+    topic: String(r[1]),
+    format: String(r[2]),
+    title: String(r[3]),
+    source: String(r[4]),
+    date: String(r[5]),
+    readTime: String(r[6]),
+    url: String(r[7]),
+    tags: String(r[8] || "").split(",").map(s => s.trim()).filter(Boolean),
+    summary: String(r[9] || ""),
+    takeaways: String(r[10] || "").split(";").map(s => s.trim()).filter(Boolean),
+    action: String(r[11] || "")
+  }));
+
+  // 2b. UPI Auto-Categorization Rules
+  const upiSheet = feedSS.getSheetByName("UPI Rules");
+  const upiRows = upiSheet ? upiSheet.getDataRange().getValues() : [];
+  if (upiRows.length) upiRows.shift();
+  const upiRules = upiRows.filter(r => r[0]).map((r, i) => ({
+    id: "ur_s_" + i,
+    pattern: String(r[0] || ""),
+    matchType: String(r[1] || "contains"),
+    parentCategory: String(r[2] || "P2P Transfer"),
+    subGroup: String(r[3] || "Misc / Daily Cash"),
+    active: r[4] === true || String(r[4]).toUpperCase() === "TRUE",
+    updatedAt: String(r[5] || ""),
+    notes: String(r[6] || "")
+  }));
+
+  // 3. Custom Posts & Feed State
+  const cpRows = feedSS.getSheetByName("Custom Posts").getDataRange().getValues();
+  cpRows.shift();
+  const customPosts = cpRows.filter(r => r[0]).map(r => ({
+    id: String(r[0]), topic: String(r[1]), format: String(r[2]), title: String(r[3]),
+    source: String(r[4]), url: String(r[5]), date: String(r[6]), summary: String(r[7]),
+    tags: String(r[8] || "").split(",").map(s => s.trim()).filter(Boolean)
+  }));
+
+  const stRows = feedSS.getSheetByName("User Feed State").getDataRange().getValues();
+  stRows.shift();
+  const savedIds = [], readIds = [];
+  stRows.forEach(r => {
+    if (r[2] === true || r[2] === "TRUE") savedIds.push(String(r[0]));
+    if (r[3] === true || r[3] === "TRUE") readIds.push(String(r[0]));
+  });
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, syncedAt: new Date().toISOString(), transactions, curatedFeed, upiRules, customPosts, feedState: { savedIds, readIds } }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  const payload = JSON.parse(e.postData.contents || "{}");
+  const finSS = SpreadsheetApp.openById(FINANCE_SHEET_ID);
+  const feedSS = SpreadsheetApp.openById(FEED_SHEET_ID);
+  let added = 0;
+
+  if (payload.newTransactions && payload.newTransactions.length) {
+    const sh = finSS.getSheetByName("Transactions");
+    payload.newTransactions.forEach(t => {
+      sh.appendRow([t.date, t.description, t.category, t.type, t.account, t.amount, t.currency || "INR", t.refId || "", t.date, t.notes || ""]);
+      added++;
+    });
+  }
+
+  if (payload.newCustomPosts && payload.newCustomPosts.length) {
+    const sh = feedSS.getSheetByName("Custom Posts");
+    payload.newCustomPosts.forEach(p => {
+      sh.appendRow([p.id, p.topic, p.format, p.title, p.source, p.url || "", p.date, p.summary, (p.tags || []).join(", "), new Date().toISOString()]);
+      added++;
+    });
+  }
+
+  if (payload.upiRules && payload.upiRules.length) {
+    let sh = feedSS.getSheetByName("UPI Rules");
+    if (!sh) {
+      sh = feedSS.insertSheet("UPI Rules");
+      sh.appendRow(["UPI Name / Pattern", "Match Type", "Parent Category", "Sub-Group", "Active", "Updated At", "Notes"]);
+    }
+    const lastRow = sh.getLastRow();
+    if (lastRow > 1) sh.getRange(2, 1, lastRow - 1, 7).clearContent();
+    payload.upiRules.forEach(r => {
+      sh.appendRow([r.pattern, r.matchType || "contains", r.parentCategory, r.subGroup, r.active !== false, r.updatedAt || "", r.notes || ""]);
+      added++;
+    });
+  }
+
+  feedSS.getSheetByName("Sync Log").appendRow([
+    Utilities.formatDate(new Date(), "Asia/Kolkata", "yyyy-MM-dd HH:mm:ss"),
+    "PulseHub WebApp",
+    "Client Sync",
+    added,
+    "Mirrored updates from PulseHub v4."
+  ]);
+
+  return ContentService
+    .createTextOutput(JSON.stringify({ ok: true, added }))
+    .setMimeType(ContentService.MimeType.JSON);
+}`;
+
+    // 16 verified 2026 curated posts from PulseHub Feed & App Data sheet (fd-01 to fd-16)
+    const INITIAL_CURATED_FEED = [
+      { id: 'fd-01', topic: 'Paid Media', format: 'Guide', kind: 'visual', title: 'Google & Meta Ads Setup: The Performance Marketing Guide 2026', source: 'Pragma Code', date: '2026-03-16', readTime: '22 min read', url: 'https://www.pragma-code.de/en/blog-google-meta-ads-setup', tags: ['Google Ads', 'Meta Ads', 'PMax', 'CAPI'], summary: 'End-to-end architecture for pairing Search, Performance Max, and Advantage+ with sGTM, Meta CAPI, and creative hook testing.', takeaways: ['Feed verified first-party conversion signals', 'Benchmark Hook Rate >35%', 'Deploy sGTM + Consent Mode v2 + CAPI deduplication'], action: 'Audit active Meta & Google conversion events for Pixel/CAPI deduplication.' },
+      { id: 'fd-02', topic: 'Paid Media', format: 'Tutorial', kind: 'text', title: 'Search Ads 360: Enterprise Multi-Engine Bidding & Portfolio Guide', source: 'XPON Technologies', date: '2026-01-14', readTime: '12 min read', url: 'https://xpon.ai/resources/sa360-guide/', tags: ['SA360', 'Microsoft Ads', 'Portfolio Bidding'], summary: 'How SA360 unifies Google Ads and Microsoft Advertising into cross-engine portfolio bid strategies, Floodlight tracking, and feed templates.', takeaways: ['Ensure 50+ conversions/week per portfolio bid strategy', 'Use Budget Bid Strategies for pacing', 'Allow 2-week learning period'], action: 'Review whether Google & Bing campaigns share aligned conversion goals in one portfolio.' },
+      { id: 'fd-03', topic: 'Paid Media', format: 'Tutorial', kind: 'text', title: 'Google Ads Value-Based Bidding: Official Best Practices', source: 'Google Ads Help', date: '2026-08-01', readTime: '7 min read', url: 'https://support.google.com/google-ads/answer/15099424?hl=en', tags: ['VBB', 'Target ROAS', 'Offline Conversions'], summary: 'Core prerequisites for running Value-Based Bidding (Target ROAS), handling conversion lag, and feeding daily offline conversions.', takeaways: ['Report 2+ unique conversion values', 'Aim for 15+ conversions in 30 days for tROAS', 'Keep upload delay under 7 days'], action: 'Verify conversion lag report before switching lead-gen campaigns from tCPA to tROAS.' },
+      { id: 'fd-04', topic: 'Analytics & GEO', format: 'Guide', kind: 'visual', title: 'GA4 Attribution Models: A Complete Explainer for 2026', source: 'Trackingplan', date: '2026-06-12', readTime: '11 min read', url: 'https://www.trackingplan.com/blog/ga-4-attribution-models', tags: ['GA4', 'Attribution', 'UTM Hygiene'], summary: 'Why User Acquisition, Traffic Acquisition, and Attribution reports disagree and how to audit UTMs and key events.', takeaways: ['Never compare session-scoped and event-scoped reports directly', 'DDA credits assists better', 'Broken UTMs distort every model'], action: 'Cross-check top 5 UTM sources for naming drift before client reporting.' },
+      { id: 'fd-05', topic: 'Analytics & GEO', format: 'Guide', kind: 'visual', title: 'Step-by-Step Guide to Generative Engine Optimization (GEO) in 2026', source: 'OptimizeGEO', date: '2026-12-01', readTime: '14 min read', url: 'https://www.optimizegeo.ai/blog/step-by-step-guide-to-geo-2026', tags: ['GEO', 'AI Search', 'Schema Markup'], summary: 'How to structure pages, JSON-LD schema, entity interlinking, and answer-first paragraphs so AI engines cite your content.', takeaways: ['Use answer-first structure', 'Pair HTML hierarchy & Schema with credible brand mentions', 'Track citation frequency'], action: 'Add answer-first summaries and Article/FAQ schema to portfolio case studies.' },
+      { id: 'fd-06', topic: 'Analytics & GEO', format: 'News', kind: 'text', title: 'SEO vs GEO: Why You Need One Unified Content Strategy', source: 'Till It Clicks', date: '2026-09-15', readTime: '9 min read', url: 'https://tillitclicks.com/seo-vs-geo-the-complete-2026-guide-for-marketers-who-need-both/', tags: ['SEO', 'GEO', 'E-E-A-T'], summary: 'SEO builds the durable ranking floor while GEO builds the AI citation ceiling using the same authoritative topic clusters.', takeaways: ['Build topic clusters', 'Nail SEO floor first if DA <30 or <20 posts', 'Treat SEO and GEO as dual distribution layers'], action: 'Outline one topic cluster around paid search and GA4 analytics.' },
+      { id: 'fd-07', topic: 'Finance', format: 'Guide', kind: 'visual', title: 'Complete Guide to SIP Investing in India (2026)', source: 'SipFund', date: '2026-07-27', readTime: '10 min read', url: 'https://sipfund.com/blog/complete-guide-to-sip-investing-india-2026.html', tags: ['SIP', 'Mutual Funds', 'India', 'Compounding'], summary: 'Step-by-step Indian SIP setup covering KYC, direct vs regular plans, asset allocation, NACH mandates, and compounding benchmarks.', takeaways: ['Match horizon to asset class (<3 yrs liquid/debt, 5-10 yrs flexi-cap/index)', 'Schedule SIP 2-3 days post-salary', 'Step up annually'], action: 'Once high-interest loans are cleared, start a starter Nifty 50 Index direct SIP.' },
+      { id: 'fd-08', topic: 'Finance', format: 'Guide', kind: 'text', title: 'Debt Consolidation in India: Combine Multiple EMIs Into One (2026)', source: 'Finbros Finance', date: '2026-11-27', readTime: '8 min read', url: 'https://www.finbrosfinance.com/resources/debt-consolidation-india-how-it-works', tags: ['Debt Consolidation', 'CIBIL', 'RBI KFS'], summary: 'Practical checklist for consolidating high-APR app loans and credit cards into one lower-rate RBI-regulated loan.', takeaways: ['Compare total repayment (APR + fees + GST + foreclosure)', 'Request mandatory RBI Key Facts Statement', 'Collect no-dues letters'], action: 'Compare consolidation plan against APR & foreclosure total in Loans & Payoff.' },
+      { id: 'fd-09', topic: 'Finance', format: 'Tutorial', kind: 'text', title: 'Debt Management Strategies in India: Snowball vs Avalanche', source: 'MySettleDebt', date: '2026-09-20', readTime: '7 min read', url: 'https://www.mysettledebt.com/blog/debt-management-strategies-india', tags: ['Avalanche', 'Snowball', 'Zero-Based Budget'], summary: 'Comparison of Debt Avalanche, Snowball, Zero-Based Budgeting, and keeping credit utilization below 30%.', takeaways: ['Avalanche minimizes interest mathematically', 'Snowball builds momentum', 'Prioritize full closure over settlement'], action: 'Test Snowball vs Avalanche payoff dates in the Loans & Payoff simulator.' },
+      { id: 'fd-10', topic: 'AI & Tech', format: 'Tool', kind: 'visual', title: 'AI Marketing Automation: Workflows, Agents & 8 Templates', source: 'CXL', date: '2026-12-08', readTime: '15 min read', url: 'https://cxl.com/blog/ai-marketing-automation-how-to-build-ai-workflows-and-agents-that-do-real-marketing-work/', tags: ['AI Workflows', 'n8n', 'Paid Media Alerts'], summary: 'Why practical marketing automation starts with documented SOP workflows rather than autonomous mega-agents.', takeaways: ['Start with deterministic workflows + human approval gate', 'Build paid media anomaly alerts and Search Console triage', 'Log runs'], action: 'Document one weekly reporting step before automating it with Apps Script or n8n.' },
+      { id: 'fd-11', topic: 'AI & Tech', format: 'Tutorial', kind: 'text', title: 'Python for Data Analysis in 2026: 10-Week Roadmap (pandas 3.0)', source: '360 Digital Transformation', date: '2026-09-18', readTime: '13 min read', url: 'https://www.360digitaltransformation.com/blogs/guides/python-for-data-analysis-in-2026-a-10-week-beginner-roadmap-with-weekly-milestones', tags: ['Python', 'pandas 3.0', 'SQL'], summary: 'What changed in pandas 3.0 (Copy-on-Write default & native str dtype) plus a 10-week roadmap pairing SQL and messy-data practice.', takeaways: ['pandas 3.0 enforces Copy-on-Write', 'Practice on messy CSVs', 'Ship one deep portfolio notebook on GitHub'], action: 'Export PulseHub CSV and practice grouping monthly cash flow in pandas.' },
+      { id: 'fd-12', topic: 'AI & Tech', format: 'News', kind: 'visual', title: 'Android Local LLM Apps 2026: Speed, NPU & Termux Setup Tested', source: 'PromptQuorum', date: '2026-12-22', readTime: '10 min read', url: 'https://www.promptquorum.com/power-local-llm/best-local-llm-apps-android-2026', tags: ['Local LLM', 'Android', 'Termux', 'Ollama'], summary: 'Benchmarks across 6 Android local AI apps comparing MLC Chat, PocketPal AI, and Ollama via Termux.', takeaways: ['PocketPal AI is best all-around GGUF runner', 'MLC Chat leads NPU speed on Snapdragon 8 Elite', 'Use F-Droid Termux for Ollama'], action: 'Benchmark a preferred quantized model offline with Termux:Widget shortcut.' },
+      { id: 'fd-13', topic: 'Paid Media', format: 'Guide', kind: 'visual', isNew: true, title: 'Value-Based Bidding: How It Works, When to Use It, and Why It Fails', source: 'Optmyzr', date: '2026-07-16', readTime: '10 min read', url: 'https://www.optmyzr.com/blog/value-based-bidding-guide/', tags: ['Value-Based Bidding', 'Google Ads', 'Target ROAS', 'PMax'], summary: 'Explains how Google Smart Bidding value-based strategies (Maximize conversion value and Target ROAS) shift spend toward higher-value auctions across Search, Shopping, and Performance Max—and why data quality determines success.', takeaways: ['Data quality—not the algorithm—drives VBB performance', 'Avoid stacking conversion values across goals', 'Tie conversion values to real economic value, profit margins, or LTV models'], action: 'Audit active Google Ads conversion goals to confirm you assign distinct, accurate values instead of treating every lead or order equally.' },
+      { id: 'fd-14', topic: 'Analytics & GEO', format: 'Guide', kind: 'visual', isNew: true, title: 'Generative Engine Optimization Best Practices for 2026', source: 'ShopOS AI', date: '2026-09-13', readTime: '9 min read', url: 'https://shopos.ai/blog/generative-engine-optimization-best-practices-2026', tags: ['GEO', 'AEO', 'SEO', 'AI Search'], summary: 'Eight practical best practices for improving brand visibility across AI search and answer engines, explaining how SEO, AEO, and GEO serve distinct roles in discovery and comparisons.', takeaways: ['Build content around real buyer questions rather than short keywords', 'Strengthen product, service, and comparison pages with clear brand-entity signals', 'Refresh your GEO strategy quarterly'], action: 'Rewrite one key landing or portfolio case-study page with direct buyer-question sections and clear comparison framing.' },
+      { id: 'fd-15', topic: 'Finance', format: 'Guide', kind: 'visual', isNew: true, title: 'CIBIL Score and Loan Approval in India (2026 Guide)', source: 'Inly', date: '2026-12-09', readTime: '10 min read', url: 'https://inly.digital/blog/cibil-score-loan-approval-india/', tags: ['CIBIL', 'Credit Score', 'India', 'Loan Approval'], summary: 'Covers how Indian lenders evaluate CIBIL bands, FOIR (often under 50%), and weekly bureau reporting (9th, 16th, 23rd, and last day of each month since July 1, 2026), with a 12-week credit repair plan.', takeaways: ['Pull free annual reports from all four bureaus (CIBIL, Experian, Equifax, CRIF High Mark)', 'Pay card balances below 30% before the statement date', 'Dispute errors (unresolved after 30 days triggers ₹100/day compensation)'], action: 'Automate minimum payments on all EMIs/cards and freeze new hard-enquiry loan applications during your consolidation window.' },
+      { id: 'fd-16', topic: 'AI & Tech', format: 'Tutorial', kind: 'text', isNew: true, title: 'Pandas Tutorial for Data Analysis With Examples (2026)', source: 'SkilloVilla', date: '2026-12-24', readTime: '11 min read', url: 'https://www.skillovilla.com/blogs/pandas-tutorial', tags: ['Python', 'pandas 3.1', 'Data Analysis', 'EDA'], summary: 'Hands-on pandas 3.1 walkthrough using Indian rupee order data to cover str dtypes, label-based .loc vs integer .iloc slicing, .query() filtering, median fillna(), and vectorized np.where() columns.', takeaways: ['pandas 3.1 displays text columns as str dtype instead of object', '.loc slicing is label-inclusive while .iloc is integer-exclusive', 'Use vectorized np.where() column operations rather than row-by-row loops'], action: 'Run a quick pandas script on an exported CSV to filter rows with .query() and classify transaction sizes with np.where().' }
+    ];
+
+    // Verified baseline monthly aggregates (109 total synced transactions as of Dec 28, 2026)
+    const BASELINE_MONTHLY = [
+      { month: '2026-10', inflows: 24500.00, organicInflows: 24500.00, borrowedInflows: 0.00, expenses: 11167.90, debt: 0.00, transfers: 400.00, count: 65 },
+      { month: '2026-11', inflows: 24030.00, organicInflows: 30.00, borrowedInflows: 24000.00, expenses: 4253.00, debt: 995.00, transfers: 346.00, count: 24 },
+      { month: '2026-12', inflows: 31410.00, organicInflows: 0.00, borrowedInflows: 31410.00, expenses: 2625.82, debt: 71930.86, transfers: 351.00, count: 20 }
+    ];
+
+    function getDefaultState() {
+      return {
+        theme: 'light',
+        activeTab: 'overview',
+        financeSub: 'dashboard',
+        freelanceSub: 'dashboard',
+        periodFilter: 'ALL',
+        txSearch: '',
+        txTypeFilter: 'ALL',
+        txCatFilter: 'ALL',
+        feedFilterTab: 'all',
+        feedTopic: 'All',
+        feedFormat: 'All',
+        feedSearch: '',
+        feedView: 'cards',
+        payoffStrategy: 'avalanche',
+        payoffExtra: 5000,
+        syncCfg: {
+          appsScriptUrl: '',
+          financeSheetId: '1Uczn9tlas9WHaw7XJTQkoi3M9fkavzc8f9t-CgSbyTM',
+          feedSheetId: '1oZc36EqXfk-9SWjGJnSzBk5jGu0dvIb4mCBy3PKmJSU',
+          gmailLabels: ['Transactions', 'Bills & Receipts', 'Finance & Banking'],
+          lastSyncedAt: '2026-12-28 07:33 IST'
+        },
+        // Expense Sub-Group Presets for P2P Transfers & Groceries
+        subGroupPresets: {
+          'P2P Transfer': ['Friends & Family', 'Rent / Household', 'Local Kirana / Store', 'Split Bill / Settlement', 'Misc / Daily Cash'],
+          'P2P / Local Store': ['Local Kirana / Store', 'Vegetable & Dairy', 'Pharmacy / Care', 'Household Help', 'Misc / Daily Cash'],
+          'Groceries': ['Quick Commerce (Blinkit)', 'Supermarket / Mart', 'Fresh Produce / Dairy', 'Pantry & Essentials'],
+          'Food & Dining': ['Meals & Takeout', 'Snacks & Bakery', 'Coffee & Beverages', 'Dining Out']
+        },
+        // Saved UPI Name -> Parent Category & Sub-Group rules (synced with Google Sheet "UPI Rules" tab)
+        upiRules: [
+          { id: 'ur-1', pattern: 'BLINK COMMERCE PRIVATE LIMITED', matchType: 'contains', parentCategory: 'Groceries', subGroup: 'Quick Commerce (Blinkit)', active: true, updatedAt: '2026-12-28', notes: 'Auto-categorizes Blinkit orders under Groceries > Quick Commerce' },
+          { id: 'ur-2', pattern: 'Durga Devi', matchType: 'contains', parentCategory: 'P2P / Local Store', subGroup: 'Local Kirana / Store', active: true, updatedAt: '2026-12-28', notes: 'Recurring local store UPI payee' },
+          { id: 'ur-3', pattern: 'DEEPANSHU NEGI SO JASWANT SIN', matchType: 'contains', parentCategory: 'P2P Transfer', subGroup: 'Friends & Family', active: true, updatedAt: '2026-12-28', notes: 'Peer UPI transfer' },
+          { id: 'ur-4', pattern: 'Kunal Walia', matchType: 'contains', parentCategory: 'P2P Transfer', subGroup: 'Friends & Family', active: true, updatedAt: '2026-12-28', notes: 'Peer UPI transfer' },
+          { id: 'ur-5', pattern: 'SONOO', matchType: 'contains', parentCategory: 'P2P Transfer', subGroup: 'Misc / Daily Cash', active: true, updatedAt: '2026-12-28', notes: 'Small daily UPI transfer' },
+          { id: 'ur-6', pattern: 'FIROZ KHAN FOODS', matchType: 'contains', parentCategory: 'Food & Dining', subGroup: 'Meals & Takeout', active: true, updatedAt: '2026-12-28', notes: 'Food outlet UPI payee' },
+          { id: 'ur-7', pattern: 'Thakur confectionery', matchType: 'contains', parentCategory: 'Food & Dining', subGroup: 'Snacks & Bakery', active: true, updatedAt: '2026-12-28', notes: 'Confectionery UPI payee' }
+        ],
+        // Recent verified ledger transactions from Finance & Investments Tracker (Dec 2026 + key Nov entries)
+        transactions: [
+          { id: 'tx-109', date: '2026-12-27', description: 'slice borrow', category: 'Debt / EMI', type: 'Debt Payment', account: 'slice borrow', amount: 22017.83, currency: 'INR', refId: 'RID-54aeda6e-1f51-44ce-ada7-022c13ed0fbc', notes: 'slice borrow repayment (confirmed via email)' },
+          { id: 'tx-108', date: '2026-12-25', description: 'Crunchyroll India Private Limited', category: 'Subscriptions', type: 'Expense', account: 'UPI (8586060424@ptyes)', amount: 99.00, currency: 'INR', refId: 'pay_UGMVxqHOvrkFoq', notes: 'Monthly subscription payment (Razorpay)' },
+          { id: 'tx-107', date: '2026-12-25', description: 'slice (Credit/Transfer)', category: 'Inflow / Funding', type: 'Debt Disbursement', account: 'slice xx5510', amount: 25000.00, currency: 'INR', refId: '635800284656', notes: 'slice borrow disbursement (Order BW00000088024070); Avl Bal ₹25,001.48' },
+          { id: 'tx-106', date: '2026-12-22', description: 'True Credits', category: 'Debt / EMI', type: 'Debt Payment', account: 'True Credits Loan TBPL01-61118-7505553', amount: 4900.00, currency: 'INR', refId: '000179793865579806fffdad99f78996', notes: 'EMI repayment' },
+          { id: 'tx-105', date: '2026-12-19', description: 'Durga Devi', category: 'P2P / Local Store', type: 'Expense', account: 'slice xx5510', amount: 120.00, currency: 'INR', refId: '059577799509', notes: 'UPI debit' },
+          { id: 'tx-104', date: '2026-12-18', description: 'AKASH TYAGI', category: 'Self Transfer / Inflow', type: 'Self Transfer', account: 'slice xx5510', amount: 120.00, currency: 'INR', refId: '620416069920', notes: 'UPI credit; Avl Bal 121.46' },
+          { id: 'tx-103', date: '2026-12-16', description: 'slice (Credit/Transfer)', category: 'Inflow / Funding', type: 'Debt Disbursement', account: 'slice xx5510', amount: 410.00, currency: 'INR', refId: '635000217253', notes: 'Avl Bal 581.46' },
+          { id: 'tx-102', date: '2026-12-16', description: 'BLINK COMMERCE PRIVATE LIMITED', category: 'Groceries', type: 'Expense', account: 'slice xx5510', amount: 398.00, currency: 'INR', refId: '759648042601', notes: 'Blinkit UPI debit' },
+          { id: 'tx-101', date: '2026-12-16', description: 'DEEPANSHU NEGI SO JASWANT SIN', category: 'P2P Transfer', type: 'Expense', account: 'slice xx5510', amount: 200.00, currency: 'INR', refId: '430170280206', notes: 'UPI debit' },
+          { id: 'tx-100', date: '2026-12-16', description: 'FIROZ KHAN FOODS', category: 'Food & Dining', type: 'Expense', account: 'slice xx5510', amount: 320.00, currency: 'INR', refId: '051765606361', notes: 'UPI debit' },
+          { id: 'tx-099', date: '2026-12-16', description: 'SONOO', category: 'P2P Transfer', type: 'Expense', account: 'slice xx5510', amount: 40.00, currency: 'INR', refId: '554841802383', notes: 'UPI debit' },
+          { id: 'tx-098', date: '2026-12-16', description: 'AKASH TYAGI', category: 'Self Transfer / Outflow', type: 'Self Transfer', account: 'slice xx5510', amount: 220.00, currency: 'INR', refId: '609405098275', notes: 'UPI debit to self' },
+          { id: 'tx-097', date: '2026-12-14', description: 'Thakur confectionery', category: 'Food & Dining', type: 'Expense', account: 'slice xx5510', amount: 130.00, currency: 'INR', refId: '980595611430', notes: 'UPI debit' },
+          { id: 'tx-096', date: '2026-12-14', description: 'Durga Devi', category: 'P2P / Local Store', type: 'Expense', account: 'slice xx5510', amount: 430.00, currency: 'INR', refId: '329895830754', notes: 'UPI debit' },
+          { id: 'tx-095', date: '2026-12-14', description: 'Kunal Walia', category: 'P2P Transfer', type: 'Expense', account: 'slice xx5510', amount: 200.00, currency: 'INR', refId: '172933934397', notes: 'UPI debit' },
+          { id: 'tx-094', date: '2026-12-14', description: 'Kunal Walia', category: 'P2P Transfer', type: 'Expense', account: 'slice xx5510', amount: 100.00, currency: 'INR', refId: '363692497621', notes: 'UPI debit' },
+          { id: 'tx-093', date: '2026-12-12', description: 'slice (Credit/Transfer)', category: 'Inflow / Funding', type: 'Debt Disbursement', account: 'slice xx5510', amount: 6000.00, currency: 'INR', refId: '634600217482', notes: 'Avl Bal 6000.89' },
+          { id: 'tx-092', date: '2026-12-12', description: 'Amazon Pay Balance', category: 'Wallet Top-up', type: 'Self Transfer', account: 'Amazon Pay', amount: 11.00, currency: 'INR', refId: 'P04-1634446-0057624', notes: 'Added to Amazon Pay Balance' },
+          { id: 'tx-091', date: '2026-11-30', description: 'True Credits', category: 'Debt / EMI', type: 'Debt Payment', account: 'True Credits Loan TBPL01-61118-7505553', amount: 995.00, currency: 'INR', refId: '00017960442828820affd78968172186', notes: 'EMI repayment' },
+          { id: 'tx-090', date: '2026-11-27', description: 'Amazon Pay / Blinkit Refund', category: 'Refund', type: 'Refund', account: 'Amazon Pay', amount: 30.00, currency: 'INR', refId: 'P04-7954079-2520367', notes: 'Partial refund on 530 order' },
+          { id: 'tx-089', date: '2026-11-19', description: 'AKASH TYAGI', category: 'Self Transfer / Outflow', type: 'Self Transfer', account: 'slice xx5510', amount: 346.00, currency: 'INR', refId: '632272587287', notes: 'UPI debit to self' }
+        ],
+        budgets: [
+          { category: 'P2P Transfer', planned: 0, oct: 5380.00, nov: 1290.00, dec: 540.00, suggested: 1500 },
+          { category: 'P2P / Local Store', planned: 0, oct: 2410.00, nov: 470.00, dec: 550.00, suggested: 600 },
+          { category: 'Food & Dining', planned: 0, oct: 1390.00, nov: 864.00, dec: 450.00, suggested: 900 },
+          { category: 'Groceries', planned: 0, oct: 472.00, nov: 959.00, dec: 398.00, suggested: 750 },
+          { category: 'Subscriptions', planned: 0, oct: 99.00, nov: 670.00, dec: 99.00, suggested: 1500 },
+          { category: 'Debt / EMI', planned: 0, oct: 0.00, nov: 995.00, dec: 71930.86, suggested: 5000 },
+          { category: 'Utilities', planned: 0, oct: 350.00, nov: 0.00, dec: 588.82, suggested: 500 },
+          { category: 'Dining & Leisure', planned: 0, oct: 390.00, nov: 0.00, dec: 0.00, suggested: 400 },
+          { category: 'Transport / Vehicle', planned: 0, oct: 300.00, nov: 0.00, dec: 0.00, suggested: 300 },
+          { category: 'Transport / Fuel', planned: 0, oct: 101.90, nov: 0.00, dec: 0.00, suggested: 200 },
+          { category: 'Retail / Shopping', planned: 0, oct: 255.00, nov: 0.00, dec: 0.00, suggested: 300 },
+          { category: 'Groceries / Retail', planned: 0, oct: 20.00, nov: 0.00, dec: 0.00, suggested: 100 }
+        ],
+        accounts: [
+          { id: 'acc-1', name: 'slice Bank xx5510', type: 'Asset', institution: 'slice Small Finance Bank', balance: 25001.48, asOf: '2026-12-25', status: 'Verified (Email)', notes: '6% p.a. savings rate effective Dec 4, 2026 (Ref: 635800284656)' },
+          { id: 'acc-2', name: 'Amazon Pay Balance', type: 'Asset', institution: 'Amazon Pay', balance: 11.00, asOf: '2026-12-12', status: 'Verified (Email)', notes: 'Wallet top-up on Dec 12; verify total balance' }
+        ],
+        loans: [
+          { id: 'ln-1', name: 'slice borrow', lender: 'slice', principal: 51490.00, interestRate: 30.0, emi: 2418.83, dueDate: '2027-01-05', status: 'Pending Verification', notes: 'Dec 27 repayment ₹22,017.83 (RID-54aeda6e...); Dec 25 draw ₹25,000; Dec statement ₹2,418.83 due Jan 5' },
+          { id: 'ln-2', name: 'True Credits Loan', lender: 'True Credits (TBPL01-61118-7505553)', principal: 4900.00, interestRate: 24.0, emi: 4900.00, dueDate: '2026-12-30', status: 'EMI Recorded', notes: 'Latest EMI ₹4,900 on Dec 22 (prior ₹995 on Nov 30); update remaining principal' }
+        ],
+        subscriptions: [
+          { id: 'sub-1', name: 'Apple TV (Google Play)', amount: 75.00, monthlyEq: 75.00, cycle: 'Monthly', status: 'Trial', isTrial: true, lastPaid: '2026-12-23', nextDueDate: '2026-12-30', notes: 'UPI 85******24@ptyes · Calendar reminder Dec 28' },
+          { id: 'sub-2', name: 'Swiggy One (3-Month Promo)', amount: 1.00, monthlyEq: 0.33, cycle: 'Quarterly', status: 'Active', isTrial: false, lastPaid: '2026-10-15', nextDueDate: '2027-01-15', notes: '3-month promo membership · Calendar reminder Jan 13' },
+          { id: 'sub-3', name: 'Crunchyroll India', amount: 99.00, monthlyEq: 99.00, cycle: 'Monthly', status: 'Active', isTrial: false, lastPaid: '2026-12-25', nextDueDate: '2027-01-25', notes: 'Verified Razorpay Ref: pay_UGMVxqHOvrkFoq' },
+          { id: 'sub-4', name: 'Google Play (Charge 1)', amount: 450.00, monthlyEq: 450.00, cycle: 'Monthly', status: 'Active', isTrial: false, lastPaid: '2026-11-07', nextDueDate: '2026-12-07', notes: 'Ref: 631125752479 (Check renewal)' },
+          { id: 'sub-5', name: 'Google Play (Charge 2)', amount: 220.00, monthlyEq: 220.00, cycle: 'Monthly', status: 'Active', isTrial: false, lastPaid: '2026-11-07', nextDueDate: '2026-12-07', notes: 'Ref: 631155625454 (Check renewal)' },
+          { id: 'sub-6', name: 'Google One', amount: 130.00, monthlyEq: 130.00, cycle: 'Monthly', status: 'Active', isTrial: false, lastPaid: '2026-10-24', nextDueDate: '2026-11-24', notes: 'Baseline Oct 2026 Payments Tracker' },
+          { id: 'sub-7', name: 'Google Play (Google AI Plus)', amount: 399.00, monthlyEq: 399.00, cycle: 'Monthly', status: 'Active', isTrial: false, lastPaid: '2026-10-26', nextDueDate: '2026-11-26', notes: 'Baseline Oct 2026 Payments Tracker' },
+          { id: 'sub-8', name: 'YouTube Premium', amount: 149.00, monthlyEq: 149.00, cycle: 'Monthly', status: 'Active', isTrial: false, lastPaid: '2026-10-30', nextDueDate: '2026-11-30', notes: 'Baseline Oct 2026 Payments Tracker' }
+        ],
+        investments: [],
+        flaggedItems: [
+          { id: 'flg-1', severity: 'high', title: 'Apple TV trial auto-renews Dec 30 (₹75/mo)', meta: 'Calendar reminder active today (Dec 28, 10:00 AM IST)' },
+          { id: 'flg-2', severity: 'high', title: 'Verify remaining slice borrow balance in app', meta: 'Still shows Oct 31 ₹51,490 baseline after Dec 25 draw (₹25,000) & Dec 27 repayment (₹22,017.83)' },
+          { id: 'flg-3', severity: 'medium', title: 'PAN-protected NSE Funds/Securities Balance PDF', meta: 'Unread email from Dec 25 (RQH163_13906.pdf) — open manually to check demat holdings' },
+          { id: 'flg-4', severity: 'medium', title: 'Audit 2 unverified Dec entries in Transactions', meta: '₹45,013.03 Debt/EMI and ₹588.82 Utilities added outside daily Gmail sync' }
+        ],
+        portfolioTasks: [
+          { code: 'P-001', title: 'Build responsive HTML/CSS/JS codebase (v1.0.0)', category: 'Design', priority: 'High', status: 'Done', release: 'v1.0.0' },
+          { code: 'P-002', title: 'Add SEO meta tags, Open Graph tags, and JSON-LD schema', category: 'SEO', priority: 'High', status: 'Done', release: 'v1.0.0' },
+          { code: 'P-003', title: 'Create README.md, CHANGELOG.md, and .gitignore', category: 'Deploy', priority: 'Medium', status: 'Done', release: 'v1.0.0' },
+          { code: 'P-004', title: 'Replace placeholder name, email, WhatsApp & GitHub URLs', category: 'Content', priority: 'High', status: 'Done', release: 'v1.0.1' },
+          { code: 'P-005', title: 'Deploy marketing-portfolio v1.0.1 to GitHub Pages', category: 'Deploy', priority: 'High', status: 'Done', release: 'v1.0.1' },
+          { code: 'P-006', title: 'Add headshot.jpg and og-image.png (1200x630) to assets/', category: 'Design', priority: 'Medium', status: 'Planned', release: 'v1.0.1' },
+          { code: 'P-007', title: 'Publish GBP & mobile speed audit case study (M3)', category: 'Content', priority: 'High', status: 'Planned', release: 'v1.1.0' },
+          { code: 'P-008', title: 'Publish sample Google Ads Search campaign blueprint (M4)', category: 'Content', priority: 'High', status: 'Planned', release: 'v1.1.0' },
+          { code: 'P-009', title: 'Embed 1-page weekly leads & CPL report preview (M5)', category: 'Feature', priority: 'Medium', status: 'Planned', release: 'v1.1.0' },
+          { code: 'P-010', title: 'Add 4-minute diagnostic video audit walkthrough link (M6)', category: 'Content', priority: 'High', status: 'Planned', release: 'v1.1.0' },
+          { code: 'P-011', title: 'Connect contact form to Formspree or Web3Forms', category: 'Feature', priority: 'Medium', status: 'Backlog', release: 'v1.1.0' },
+          { code: 'P-012', title: 'Add live GA4 Measurement ID & WhatsApp click events', category: 'SEO', priority: 'Medium', status: 'Backlog', release: 'v1.1.0' },
+          { code: 'P-013', title: 'Add interactive Local Ads ROI & CPL calculator widget', category: 'Feature', priority: 'Low', status: 'Backlog', release: 'v1.2.0' }
+        ],
+        skills: [
+          { code: 'M1', module: 'Offer & Positioning', topic: 'Local Search (Google Ads + GBP) + WhatsApp Lead Gen', status: 'Completed', hours: 4, target: 4 },
+          { code: 'M2', module: 'Portfolio Launch', topic: 'GitHub Pages v1.0.1 (Live)', status: 'Completed', hours: 6, target: 6 },
+          { code: 'M3', module: 'GBP & Mobile Audit', topic: '3 local business diagnostic audits', status: 'In Progress', hours: 2, target: 8 },
+          { code: 'M4', module: 'Google Ads Blueprint', topic: 'Keywords, negatives & ad copy sample', status: 'Not Started', hours: 0, target: 6 },
+          { code: 'M5', module: 'Reporting & GA4', topic: 'Weekly leads & CPL Looker/Sheet template', status: 'Not Started', hours: 0, target: 5 },
+          { code: 'M6', module: 'Outreach Assets', topic: '4-min diagnostic video audit script', status: 'Not Started', hours: 0, target: 4 }
+        ],
+        clients: [],
+        keepTasks: [
+          { id: 'kt-1', title: 'Decide on Apple TV trial before Dec 30 (₹75/mo)', scope: 'Today', completed: false },
+          { id: 'kt-2', title: 'Check True Credits Loan EMI balance (Est. Dec 30)', scope: 'Today', completed: false },
+          { id: 'kt-3', title: 'Verify slice borrow balance after Dec 27 ₹22,017.83 repayment', scope: 'Today', completed: false },
+          { id: 'kt-4', title: 'Open PAN-protected NSE balance PDF (Dec 25 email)', scope: 'This Week', completed: false },
+          { id: 'kt-5', title: 'Deploy Dual-Sheet Apps Script Web App URL for live Sync', scope: 'This Week', completed: false },
+          { id: 'kt-6', title: 'Upload headshot.jpg & og-image.png to marketing-portfolio', scope: 'This Week', completed: false },
+          { id: 'kt-7', title: 'Upload updated index.html to GitHub Pages (pulsehub-tracker)', scope: 'This Week', completed: false }
+        ],
+        curatedFeed: INITIAL_CURATED_FEED,
+        customFeedPosts: [],
+        feedState: { savedIds: ['fd-13', 'fd-14'], readIds: [] }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        const def = getDefaultState();
+        return {
+          ...def,
+          ...parsed,
+          syncCfg: { ...def.syncCfg, ...(parsed.syncCfg || {}) },
+          feedState: { ...def.feedState, ...(parsed.feedState || {}) },
+          curatedFeed: Array.isArray(parsed.curatedFeed) && parsed.curatedFeed.length >= 16 ? parsed.curatedFeed : def.curatedFeed,
+          upiRules: Array.isArray(parsed.upiRules) && parsed.upiRules.length ? parsed.upiRules : def.upiRules,
+          subGroupPresets: parsed.subGroupPresets || def.subGroupPresets
+        };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+    let charts = {};
+
+    // =========================================================================
+    // Helpers
+    // =========================================================================
+    const fmtINR = (n, decimals = 0) => {
+      const val = Number(n) || 0;
+      const abs = Math.abs(val).toLocaleString('en-IN', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+      return (val < 0 ? '-₹' : '₹') + abs;
+    };
+
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+
+    const daysUntil = (dateStr) => {
+      if (!dateStr) return 999;
+      const t = new Date(TODAY + 'T00:00:00');
+      const d = new Date(dateStr + 'T00:00:00');
+      return Math.round((d - t) / 86400000);
+    };
+
+    function toast(msg, type = 'success') {
+      const root = document.getElementById('toast-root');
+      const el = document.createElement('div');
+      const cls = type === 'error' ? 'bg-rose-600 text-white' : type === 'info' ? 'bg-slate-900 text-white dark:bg-indigo-600' : 'bg-emerald-600 text-white';
+      el.className = `pointer-events-auto rounded-xl px-4 py-2.5 text-xs font-medium shadow-lg transition-all ${cls}`;
+      el.textContent = msg;
+      root.appendChild(el);
+      setTimeout(() => { el.classList.add('opacity-0'); setTimeout(() => el.remove(), 220); }, 2800);
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.theme === 'dark');
+    }
+
+    function destroyCharts() {
+      Object.values(charts).forEach(c => { try { c.destroy(); } catch (e) {} });
+      charts = {};
+    }
+
+    const topicPalette = {
+      'Paid Media': { bg: 'from-indigo-600 to-blue-500', pill: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300', bar: 'bg-indigo-500' },
+      'Analytics & GEO': { bg: 'from-teal-600 to-emerald-500', pill: 'bg-teal-50 text-teal-700 dark:bg-teal-950 dark:text-teal-300', bar: 'bg-teal-500' },
+      'Finance': { bg: 'from-amber-500 to-orange-500', pill: 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300', bar: 'bg-amber-500' },
+      'AI & Tech': { bg: 'from-violet-600 to-fuchsia-500', pill: 'bg-violet-50 text-violet-700 dark:bg-violet-950 dark:text-violet-300', bar: 'bg-violet-500' }
+    };
+
+    function allFeedPosts() {
+      return [...(state.customFeedPosts || []), ...(state.curatedFeed || [])];
+    }
+
+    function matchUpiRule(description) {
+      const hay = String(description || '').trim().toLowerCase();
+      if (!hay) return null;
+      return (state.upiRules || []).find(r => {
+        if (r.active === false) return false;
+        const pat = String(r.pattern || '').trim().toLowerCase();
+        if (!pat) return false;
+        return r.matchType === 'exact' ? hay === pat : hay.includes(pat);
+      }) || null;
+    }
+
+    function applyUpiRulesToAll(silent = false) {
+      let updated = 0;
+      (state.transactions || []).forEach(tx => {
+        const rule = matchUpiRule(tx.description);
+        if (rule) {
+          const changed = tx.category !== rule.parentCategory || tx.subGroup !== rule.subGroup || !tx.autoMatched;
+          if (changed) {
+            tx.category = rule.parentCategory;
+            tx.subGroup = rule.subGroup;
+            tx.autoMatched = true;
+            updated++;
+          }
+        }
+      });
+      if (!silent) toast(updated > 0 ? `Auto-categorized ${updated} transaction${updated === 1 ? '' : 's'} using UPI Rules.` : 'All matching transactions are already up to date.');
+      return updated;
+    }
+
+    function upsertUpiRule({ pattern, matchType = 'contains', parentCategory, subGroup, notes = '' }) {
+      const clean = String(pattern || '').trim();
+      if (!clean) return;
+      const existing = (state.upiRules || []).find(r => r.pattern.trim().toLowerCase() === clean.toLowerCase());
+      if (existing) {
+        existing.matchType = matchType;
+        existing.parentCategory = parentCategory;
+        existing.subGroup = subGroup;
+        existing.active = true;
+        existing.updatedAt = TODAY;
+        if (notes) existing.notes = notes;
+      } else {
+        state.upiRules.unshift({
+          id: 'ur-' + Date.now(),
+          pattern: clean,
+          matchType,
+          parentCategory,
+          subGroup,
+          active: true,
+          updatedAt: TODAY,
+          notes: notes || 'Saved from PulseHub'
+        });
+      }
+    }
+
+    // Ensure initial transactions show matched sub-groups right away
+    applyUpiRulesToAll(true);
+
+    function computeMetrics() {
+      const totalAssets = state.accounts.reduce((s, a) => s + (Number(a.balance) || 0), 0) + state.investments.reduce((s, i) => s + (Number(i.currentValue) || 0), 0);
+      const totalLiabilities = state.loans.reduce((s, l) => s + (Number(l.principal) || 0), 0);
+      const netPosition = totalAssets - totalLiabilities;
+
+      const totalInflows = BASELINE_MONTHLY.reduce((s, m) => s + m.inflows, 0);
+      const organicInflows = BASELINE_MONTHLY.reduce((s, m) => s + m.organicInflows, 0);
+      const borrowedInflows = BASELINE_MONTHLY.reduce((s, m) => s + m.borrowedInflows, 0);
+      const totalExpenses = BASELINE_MONTHLY.reduce((s, m) => s + m.expenses, 0);
+      const totalDebtPaid = BASELINE_MONTHLY.reduce((s, m) => s + m.debt, 0);
+      const netCashFlow = totalInflows - totalExpenses - totalDebtPaid;
+      const operatingNet = organicInflows - totalExpenses;
+      const savingsRate = totalInflows > 0 ? (netCashFlow / totalInflows) * 100 : 0;
+
+      const activeSubsBurn = state.subscriptions.filter(s => s.status === 'Active' && !s.isTrial).reduce((s, x) => s + (Number(x.monthlyEq) || 0), 0);
+      const trialSubsBurn = state.subscriptions.filter(s => s.isTrial).reduce((s, x) => s + (Number(x.monthlyEq) || 0), 0);
+
+      const pfDone = state.portfolioTasks.filter(t => t.status === 'Done').length;
+      const pfTotal = state.portfolioTasks.length;
+      const keepDone = state.keepTasks.filter(t => t.completed).length;
+      const keepTotal = state.keepTasks.length;
+
+      const feedUnread = allFeedPosts().filter(p => !(state.feedState.readIds || []).includes(p.id)).length;
+      const feedSaved = allFeedPosts().filter(p => (state.feedState.savedIds || []).includes(p.id)).length;
+
+      return { totalAssets, totalLiabilities, netPosition, totalInflows, organicInflows, borrowedInflows, totalExpenses, totalDebtPaid, netCashFlow, operatingNet, savingsRate, activeSubsBurn, trialSubsBurn, pfDone, pfTotal, keepDone, keepTotal, feedUnread, feedSaved };
+    }
+
+    // =========================================================================
+    // Navigation & Alert Banner
+    // =========================================================================
+    function renderNav() {
+      const m = computeMetrics();
+      const tabs = [
+        { id: 'overview', label: 'Overview' },
+        { id: 'finance', label: 'Finance & Loans' },
+        { id: 'freelance', label: 'Freelance & Portfolio' },
+        { id: 'feed', label: 'Feed', badge: m.feedUnread }
+      ];
+
+      const renderBtns = (mobile) => tabs.map(t => {
+        const active = state.activeTab === t.id;
+        const cls = active
+          ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300'
+          : 'text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white';
+        const pad = mobile ? 'shrink-0 px-3 py-1.5 text-xs' : 'px-3.5 py-1.5 text-xs';
+        return `<button type="button" data-nav="${t.id}" class="inline-flex items-center gap-1.5 rounded-lg font-semibold transition ${pad} ${cls}">
+          <span>${t.label}</span>
+          ${t.badge !== undefined ? `<span class="rounded-full px-1.5 py-0.5 text-[10px] font-bold ${active ? 'bg-indigo-100 text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300' : 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'}">${t.badge}</span>` : ''}
+        </button>`;
+      }).join('');
+
+      document.getElementById('primary-nav-desktop').innerHTML = renderBtns(false);
+      document.getElementById('primary-nav-mobile').innerHTML = renderBtns(true);
+
+      const subWrap = document.getElementById('sub-nav-wrap');
+      const subNav = document.getElementById('sub-nav');
+      if (state.activeTab === 'finance') {
+        const items = [
+          ['dashboard', 'Dashboard'],
+          ['transactions', 'Transactions'],
+          ['budget', 'Budget'],
+          ['loans', 'Loans & Payoff'],
+          ['accounts', 'Accounts'],
+          ['subscriptions', 'Subscriptions'],
+          ['upi-rules', 'UPI Rules']
+        ];
+        subWrap.classList.remove('hidden');
+        subNav.innerHTML = items.map(([id, label]) => `<button type="button" data-sub="finance:${id}" class="shrink-0 rounded-lg px-3 py-1 text-xs font-medium transition ${state.financeSub === id ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800'}">${label}</button>`).join('');
+      } else if (state.activeTab === 'freelance') {
+        const items = [
+          ['dashboard', 'Dashboard'],
+          ['portfolio', 'Portfolio Tasks (v1.0.1)'],
+          ['skills', 'Skills Roadmap'],
+          ['tasks', 'Checklist']
+        ];
+        subWrap.classList.remove('hidden');
+        subNav.innerHTML = items.map(([id, label]) => `<button type="button" data-sub="freelance:${id}" class="shrink-0 rounded-lg px-3 py-1 text-xs font-medium transition ${state.freelanceSub === id ? 'bg-indigo-600 text-white' : 'text-slate-600 hover:bg-slate-200/70 dark:text-slate-300 dark:hover:bg-slate-800'}">${label}</button>`).join('');
+      } else {
+        subWrap.classList.add('hidden');
+      }
+    }
+
+    function renderAlertBanner() {
+      const banner = document.getElementById('alert-banner');
+      const urgent = state.subscriptions.filter(s => s.isTrial || (daysUntil(s.nextDueDate) >= 0 && daysUntil(s.nextDueDate) <= 7));
+      if (!urgent.length) { banner.classList.add('hidden'); return; }
+      const item = urgent[0];
+      const d = daysUntil(item.nextDueDate);
+      const when = d === 0 ? 'today' : d === 1 ? 'tomorrow' : d > 0 ? `in ${d}d (${item.nextDueDate})` : `on ${item.nextDueDate}`;
+      banner.classList.remove('hidden');
+      banner.innerHTML = `
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-4 py-2 text-xs sm:px-6">
+          <div class="flex items-center gap-2 text-amber-900 dark:text-amber-200">
+            <span class="rounded-full bg-amber-200 px-2 py-0.5 text-[10px] font-bold uppercase text-amber-900 dark:bg-amber-900 dark:text-amber-100">${item.isTrial ? 'Trial Alert' : 'Due Soon'}</span>
+            <span><strong>${esc(item.name)}</strong> (${fmtINR(item.amount, 0)}/mo) auto-renews <strong>${when}</strong>. Calendar reminder set for Dec 28.</span>
+          </div>
+          <button type="button" data-goto-subs="1" class="rounded-lg bg-amber-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-amber-700">Review Subscriptions →</button>
+        </div>`;
+    }
+
+    // =========================================================================
+    // Views
+    // =========================================================================
+    function renderOverview() {
+      const m = computeMetrics();
+      const featured = allFeedPosts().filter(p => p.isNew || p.kind === 'visual').slice(0, 3);
+      const upcoming = [
+        { title: 'Apple TV (Google Play) Trial', amount: 75, due: '2026-12-30', note: 'Reminder Dec 28 · Cancel if unused', kind: 'Trial' },
+        { title: 'True Credits Loan EMI Check', amount: 4900, due: '2026-12-30', note: 'TBPL01-61118-7505553 · Reminder Dec 28', kind: 'EMI' },
+        { title: 'slice borrow Statement Due', amount: 2418.83, due: '2027-01-05', note: 'Reminder Jan 3 · Verify after Dec 27 ₹22,017.83 payment', kind: 'Loan' },
+        { title: 'Swiggy One (3-Month Promo)', amount: 1, due: '2027-01-15', note: 'Reminder Jan 13', kind: 'Sub' },
+        { title: 'Crunchyroll India', amount: 99, due: '2027-01-25', note: 'Paid Dec 25 via Razorpay', kind: 'Sub' }
+      ];
+
+      return `
+        <div class="space-y-6">
+          <!-- Title & Sync Status -->
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold tracking-tight text-slate-900 dark:text-white sm:text-2xl">Command Overview</h1>
+              <p class="mt-0.5 text-xs text-slate-500 dark:text-slate-400">Synced with Finance Tracker (109 txns · Dec 28), PulseHub Feed (16 posts), &amp; Marketing Portfolio (v1.0.1 Live).</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 text-[11px]">
+              <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 font-medium text-emerald-700 dark:border-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-300">
+                <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+                Gmail Labels: Transactions · Bills &amp; Receipts · Finance &amp; Banking
+              </span>
+            </div>
+          </div>
+
+          <!-- 4 KPI Cards -->
+          <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Net Cash Flow (Oct–Dec)</span>
+                <span class="rounded bg-rose-50 px-1.5 py-0.5 text-[10px] font-semibold text-rose-700 dark:bg-rose-950 dark:text-rose-300">${m.savingsRate.toFixed(1)}%</span>
+              </div>
+              <div class="tabular mt-2 text-2xl font-bold ${m.netCashFlow < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600'}">${fmtINR(m.netCashFlow, 2)}</div>
+              <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Inflows ${fmtINR(m.totalInflows)} incl. <strong>${fmtINR(m.borrowedInflows)}</strong> borrowed draws</p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Net Known Position</span>
+                <span class="rounded bg-amber-50 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300">2 Assets · 2 Debts</span>
+              </div>
+              <div class="tabular mt-2 text-2xl font-bold text-slate-900 dark:text-white">${fmtINR(m.netPosition, 2)}</div>
+              <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Assets ${fmtINR(m.totalAssets, 2)} − Liabilities ${fmtINR(m.totalLiabilities)}</p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Debt Payments (Dec)</span>
+                <span class="rounded bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">4 total txns</span>
+              </div>
+              <div class="tabular mt-2 text-2xl font-bold text-indigo-600 dark:text-indigo-400">${fmtINR(71930.86, 2)}</div>
+              <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Incl. Dec 27 slice borrow <strong>₹22,017.83</strong></p>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-slate-400">
+                <span>Portfolio &amp; Checklist</span>
+                <a href="https://akashtyagi154.github.io/marketing-portfolio/" target="_blank" rel="noopener" class="rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700 hover:underline dark:bg-emerald-950 dark:text-emerald-300">v1.0.1 Live ↗</a>
+              </div>
+              <div class="tabular mt-2 text-2xl font-bold text-slate-900 dark:text-white">${m.pfDone}/${m.pfTotal} <span class="text-sm font-semibold text-slate-500">(${((m.pfDone / m.pfTotal) * 100).toFixed(1)}%)</span></div>
+              <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">Checklist: ${m.keepDone}/${m.keepTotal} done · Feed: ${m.feedUnread} unread</p>
+            </div>
+          </div>
+
+          <!-- Chart + Flagged Items -->
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 lg:col-span-2">
+              <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h2 class="text-sm font-bold text-slate-900 dark:text-white">Monthly Cash Flow Breakdown (Oct–Dec 2026)</h2>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400">Borrowed disbursements separated from expenses &amp; debt repayments</p>
+                </div>
+                <button type="button" data-nav="finance" class="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Open Finance →</button>
+              </div>
+              <div class="relative h-64"><canvas id="chart-overview"></canvas></div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <h2 class="mb-3 text-sm font-bold text-slate-900 dark:text-white">Flagged Review Items</h2>
+              <div class="space-y-2.5">
+                ${state.flaggedItems.map(f => `
+                  <div class="rounded-xl border border-slate-100 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/60">
+                    <div class="flex items-start gap-2">
+                      <span class="mt-1 h-2 w-2 shrink-0 rounded-full ${f.severity === 'high' ? 'bg-rose-500' : 'bg-amber-500'}"></span>
+                      <div>
+                        <p class="text-xs font-semibold text-slate-800 dark:text-slate-100">${esc(f.title)}</p>
+                        <p class="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">${esc(f.meta)}</p>
+                      </div>
+                    </div>
+                  </div>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Upcoming Due Payments + Today's Checklist -->
+          <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="mb-3 flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Upcoming Due Payments &amp; Renewals</h2>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Active burn: <strong>${fmtINR(m.activeSubsBurn, 2)}/mo</strong></span>
+              </div>
+              <div class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${upcoming.map(u => {
+                  const d = daysUntil(u.due);
+                  const badge = d <= 3 ? 'bg-rose-50 text-rose-700 dark:bg-rose-950 dark:text-rose-300' : d <= 10 ? 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300';
+                  return `<div class="flex items-center justify-between gap-3 py-2.5">
+                    <div class="min-w-0">
+                      <p class="truncate text-xs font-semibold text-slate-800 dark:text-slate-100">${esc(u.title)}</p>
+                      <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">${esc(u.note)}</p>
+                    </div>
+                    <div class="flex shrink-0 items-center gap-2">
+                      <span class="tabular text-xs font-bold text-slate-900 dark:text-white">${fmtINR(u.amount, u.amount % 1 ? 2 : 0)}</span>
+                      <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${badge}">${d >= 0 ? `in ${d}d` : `${Math.abs(d)}d ago`}</span>
+                    </div>
+                  </div>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <div class="mb-3 flex items-center justify-between">
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Action Checklist</h2>
+                <span class="text-[11px] font-medium text-slate-500 dark:text-slate-400">${m.keepDone}/${m.keepTotal} completed</span>
+              </div>
+              <div class="space-y-2">
+                ${state.keepTasks.slice(0, 6).map(t => `
+                  <label class="flex cursor-pointer items-center gap-2.5 rounded-xl border border-slate-100 px-3 py-2 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60">
+                    <input type="checkbox" data-toggle-task="${t.id}" ${t.completed ? 'checked' : ''} class="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500" />
+                    <span class="flex-1 text-xs ${t.completed ? 'text-slate-400 line-through' : 'text-slate-800 dark:text-slate-200'}">${esc(t.title)}</span>
+                    <span class="rounded bg-slate-100 px-1.5 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-400">${esc(t.scope)}</span>
+                  </label>`).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Curated For You Strip -->
+          <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="mb-4 flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-bold text-slate-900 dark:text-white">Curated For You — Latest Synced Briefs</h2>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">4 new posts appended on Dec 28, 2026 (` + '`fd-13`–`fd-16`' + `)</p>
+              </div>
+              <button type="button" data-nav="feed" class="rounded-lg bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:bg-indigo-950 dark:text-indigo-300">Open Feed (16) →</button>
+            </div>
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
+              ${featured.map(p => renderFeedCard(p, true)).join('')}
+            </div>
+          </div>
+        </div>`;
+    }
+
+    function renderFinance() {
+      const m = computeMetrics();
+      if (state.financeSub === 'dashboard') {
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold text-slate-900 dark:text-white">Finance &amp; Loans Dashboard</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Reconciled across 109 transactions · Savings Rate % column added (Dec 28 review).</p>
+              </div>
+              <button type="button" data-sub="finance:transactions" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">View Transactions →</button>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                  <tr>
+                    <th class="px-4 py-3">Period</th>
+                    <th class="px-4 py-3 text-right">Txns</th>
+                    <th class="px-4 py-3 text-right">Inflows</th>
+                    <th class="px-4 py-3 text-right">Expenses</th>
+                    <th class="px-4 py-3 text-right">Debt Paid</th>
+                    <th class="px-4 py-3 text-right">Transfers</th>
+                    <th class="px-4 py-3 text-right">Net Cash Flow</th>
+                    <th class="px-4 py-3 text-right">Savings Rate %</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 tabular dark:divide-slate-800">
+                  ${BASELINE_MONTHLY.map(r => {
+                    const net = r.inflows - r.expenses - r.debt;
+                    const sr = r.inflows > 0 ? (net / r.inflows) * 100 : 0;
+                    return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td class="px-4 py-3 font-semibold">${r.month}</td>
+                      <td class="px-4 py-3 text-right">${r.count}</td>
+                      <td class="px-4 py-3 text-right text-emerald-600 dark:text-emerald-400">${fmtINR(r.inflows, 2)}</td>
+                      <td class="px-4 py-3 text-right">${fmtINR(r.expenses, 2)}</td>
+                      <td class="px-4 py-3 text-right">${fmtINR(r.debt, 2)}</td>
+                      <td class="px-4 py-3 text-right text-slate-500">${fmtINR(r.transfers, 2)}</td>
+                      <td class="px-4 py-3 text-right font-semibold ${net < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${fmtINR(net, 2)}</td>
+                      <td class="px-4 py-3 text-right font-semibold ${sr < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${sr.toFixed(1)}%</td>
+                    </tr>`;
+                  }).join('')}
+                  <tr class="bg-slate-50 font-bold dark:bg-slate-800/70">
+                    <td class="px-4 py-3">Total</td>
+                    <td class="px-4 py-3 text-right">109</td>
+                    <td class="px-4 py-3 text-right text-emerald-600 dark:text-emerald-400">${fmtINR(m.totalInflows, 2)}</td>
+                    <td class="px-4 py-3 text-right">${fmtINR(m.totalExpenses, 2)}</td>
+                    <td class="px-4 py-3 text-right">${fmtINR(m.totalDebtPaid, 2)}</td>
+                    <td class="px-4 py-3 text-right text-slate-500">${fmtINR(1097, 2)}</td>
+                    <td class="px-4 py-3 text-right ${m.netCashFlow < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600'}">${fmtINR(m.netCashFlow, 2)}</td>
+                    <td class="px-4 py-3 text-right ${m.savingsRate < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600'}">${m.savingsRate.toFixed(1)}%</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="rounded-2xl border border-indigo-200 bg-indigo-50/70 p-4 text-xs text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">
+              <strong>Cash Flow Clarity Note:</strong> December inflows (<strong>₹31,410.00</strong>) consist of <code>slice borrow</code> credit disbursements (₹25,000 + ₹6,000 + ₹410) rather than organic earned income. Always separate borrowed draws from operating income before calculating investable surplus.
+            </div>
+          </div>`;
+      }
+
+      if (state.financeSub === 'transactions') {
+        const cats = ['ALL', ...new Set(state.transactions.map(t => t.category))];
+        const types = ['ALL', 'Expense', 'Debt Payment', 'Debt Disbursement', 'Self Transfer', 'Refund', 'Earned Income'];
+        const q = state.txSearch.trim().toLowerCase();
+        const rows = state.transactions.filter(t => {
+          if (state.txTypeFilter !== 'ALL' && t.type !== state.txTypeFilter) return false;
+          if (state.txCatFilter !== 'ALL' && t.category !== state.txCatFilter) return false;
+          if (q && !(t.description + ' ' + t.category + ' ' + t.refId + ' ' + t.notes).toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold text-slate-900 dark:text-white">Transactions Ledger</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Showing ${rows.length} recent verified entries (incl. Dec 25–27 email syncs). Export CSV or add new entries.</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-export-csv" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">Export CSV</button>
+                <button type="button" data-open-quick="tx" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">+ Add Txn</button>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2">
+              <input id="tx-search-input" type="search" value="${esc(state.txSearch)}" placeholder="Search merchant, ref ID, notes... (/)" class="min-w-[220px] flex-1 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:border-indigo-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
+              <select id="tx-type-filter" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900">
+                ${types.map(tp => `<option value="${esc(tp)}" ${state.txTypeFilter === tp ? 'selected' : ''}>${tp === 'ALL' ? 'All Types' : esc(tp)}</option>`).join('')}
+              </select>
+              <select id="tx-cat-filter" class="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900">
+                ${cats.map(c => `<option value="${esc(c)}" ${state.txCatFilter === c ? 'selected' : ''}>${c === 'ALL' ? 'All Categories' : esc(c)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                  <tr>
+                    <th class="px-4 py-3">Date</th>
+                    <th class="px-4 py-3">Merchant / Description</th>
+                    <th class="px-4 py-3">Category</th>
+                    <th class="px-4 py-3">Type</th>
+                    <th class="px-4 py-3 text-right">Amount</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${rows.map(t => {
+                    const isOut = t.type === 'Expense' || t.type === 'Debt Payment';
+                    return `<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td class="whitespace-nowrap px-4 py-2.5 text-slate-500 tabular">${esc(t.date)}</td>
+                      <td class="px-4 py-2.5">
+                        <div class="font-semibold text-slate-900 dark:text-slate-100">${esc(t.description)}</div>
+                        <div class="text-[10px] text-slate-500">${esc(t.account)}${t.refId ? ' · Ref: ' + esc(t.refId) : ''}</div>
+                      </td>
+                      <td class="px-4 py-2.5">
+                        <div class="flex flex-wrap items-center gap-1">
+                          <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">${esc(t.category)}</span>
+                          ${t.subGroup ? `<span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">${esc(t.subGroup)}</span>` : ''}
+                          ${['P2P Transfer', 'P2P / Local Store', 'Groceries', 'Food & Dining'].includes(t.category) ? `<button type="button" data-assign-upi="${esc(t.description)}" class="ml-0.5 rounded px-1.5 py-0.5 text-[10px] font-semibold text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400 dark:hover:bg-indigo-950/60" title="Assign or update UPI auto-rule">${t.subGroup ? 'Edit Rule' : '+ Rule'}</button>` : ''}
+                        </div>
+                      </td>
+                      <td class="px-4 py-2.5 text-[11px] text-slate-600 dark:text-slate-400">${esc(t.type)}</td>
+                      <td class="tabular whitespace-nowrap px-4 py-2.5 text-right font-bold ${isOut ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}">${isOut ? '-' : '+'}${fmtINR(t.amount, 2)}</td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      if (state.financeSub === 'budget') {
+        const totalPlanned = state.budgets.reduce((s, b) => s + (Number(b.planned) || 0), 0);
+        const totalDec = state.budgets.reduce((s, b) => s + (Number(b.dec) || 0), 0);
+        return `
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold text-slate-900 dark:text-white">Monthly Budget Tracker</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Planned total: <strong>${fmtINR(totalPlanned)}</strong> · Dec actuals: <strong>${fmtINR(totalDec, 2)}</strong></p>
+              </div>
+              <button type="button" id="btn-autofill-budget" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">Auto-Fill Starter Caps</button>
+            </div>
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                  <tr>
+                    <th class="px-4 py-3">Category</th>
+                    <th class="px-4 py-3">Planned (₹)</th>
+                    <th class="px-4 py-3 text-right">Oct</th>
+                    <th class="px-4 py-3 text-right">Nov</th>
+                    <th class="px-4 py-3 text-right">Dec</th>
+                    <th class="px-4 py-3">Utilization</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 tabular dark:divide-slate-800">
+                  ${state.budgets.map((b, i) => {
+                    const pct = b.planned > 0 ? Math.min(100, (b.dec / b.planned) * 100) : 0;
+                    const barCls = b.planned === 0 ? 'bg-slate-300 dark:bg-slate-700' : pct > 100 ? 'bg-rose-500' : pct > 80 ? 'bg-amber-500' : 'bg-emerald-500';
+                    return `<tr>
+                      <td class="px-4 py-2.5 font-semibold">${esc(b.category)}</td>
+                      <td class="px-4 py-2.5">
+                        <input type="number" min="0" step="50" value="${b.planned}" data-budget-idx="${i}" class="w-24 rounded-lg border border-slate-200 bg-white px-2 py-1 text-right text-xs dark:border-slate-700 dark:bg-slate-800" />
+                      </td>
+                      <td class="px-4 py-2.5 text-right text-slate-500">${fmtINR(b.oct)}</td>
+                      <td class="px-4 py-2.5 text-right text-slate-500">${fmtINR(b.nov)}</td>
+                      <td class="px-4 py-2.5 text-right font-semibold">${fmtINR(b.dec, 2)}</td>
+                      <td class="px-4 py-2.5">
+                        <div class="flex items-center gap-2">
+                          <div class="h-2 w-24 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full ${barCls}" style="width:${pct}%"></div></div>
+                          <span class="text-[10px] text-slate-500">${b.planned > 0 ? Math.round((b.dec / b.planned) * 100) + '%' : 'Unset'}</span>
+                        </div>
+                      </td>
+                    </tr>`;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>`;
+      }
+
+      if (state.financeSub === 'loans') {
+        const sorted = [...state.loans].sort((a, b) => state.payoffStrategy === 'avalanche' ? b.interestRate - a.interestRate : a.principal - b.principal);
+        const totalMinEmi = sorted.reduce((s, l) => s + (Number(l.emi) || 0), 0);
+        const estMonths = Math.max(1, Math.ceil(m.totalLiabilities / Math.max(1000, totalMinEmi + Number(state.payoffExtra))));
+        return `
+          <div class="space-y-5">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <p class="text-xs text-slate-500">Total Liabilities (Baseline)</p>
+                <p class="tabular mt-1 text-2xl font-bold text-rose-600 dark:text-rose-400">${fmtINR(m.totalLiabilities)}</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <p class="text-xs text-slate-500">Payoff Strategy</p>
+                <div class="mt-1.5 flex gap-1.5">
+                  <button type="button" data-strategy="avalanche" class="rounded-lg px-2.5 py-1 text-xs font-semibold ${state.payoffStrategy === 'avalanche' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">Avalanche</button>
+                  <button type="button" data-strategy="snowball" class="rounded-lg px-2.5 py-1 text-xs font-semibold ${state.payoffStrategy === 'snowball' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">Snowball</button>
+                </div>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="flex justify-between text-xs text-slate-500"><span>Extra Monthly Payoff</span><strong class="tabular text-indigo-600 dark:text-indigo-400">${fmtINR(state.payoffExtra)}</strong></div>
+                <input id="payoff-extra-slider" type="range" min="0" max="30000" step="1000" value="${state.payoffExtra}" class="mt-2 w-full accent-indigo-600" />
+                <p class="mt-1 text-[11px] text-slate-500">Est. debt-free window: ~<strong>${estMonths} months</strong></p>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+              ${sorted.map((l, idx) => `
+                <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">Priority #${idx + 1}</span>
+                      <h3 class="mt-1 text-sm font-bold text-slate-900 dark:text-white">${esc(l.name)}</h3>
+                      <p class="text-[11px] text-slate-500">${esc(l.lender)}</p>
+                    </div>
+                    <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300">${esc(l.status)}</span>
+                  </div>
+                  <div class="mt-4 grid grid-cols-3 gap-2 text-xs">
+                    <div><p class="text-[10px] text-slate-500">Balance</p><p class="tabular font-bold">${fmtINR(l.principal)}</p></div>
+                    <div><p class="text-[10px] text-slate-500">EMI / Due</p><p class="tabular font-bold">${fmtINR(l.emi, 2)}</p></div>
+                    <div><p class="text-[10px] text-slate-500">Due Date</p><p class="tabular font-bold">${esc(l.dueDate)}</p></div>
+                  </div>
+                  <p class="mt-3 rounded-lg bg-slate-50 p-2.5 text-[11px] text-slate-600 dark:bg-slate-800/60 dark:text-slate-300">${esc(l.notes)}</p>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
+      if (state.financeSub === 'accounts') {
+        return `
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            ${state.accounts.map(a => `
+              <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="flex items-start justify-between">
+                  <div>
+                    <h3 class="text-sm font-bold text-slate-900 dark:text-white">${esc(a.name)}</h3>
+                    <p class="text-xs text-slate-500">${esc(a.institution)}</p>
+                  </div>
+                  <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-semibold text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">${esc(a.status)}</span>
+                </div>
+                <p class="tabular mt-4 text-3xl font-bold text-slate-900 dark:text-white">${fmtINR(a.balance, 2)}</p>
+                <p class="mt-1 text-[11px] text-slate-500">As of ${esc(a.asOf)} · ${esc(a.notes)}</p>
+              </div>`).join('')}
+          </div>`;
+      }
+
+      if (state.financeSub === 'upi-rules') {
+        const subGroupTotals = {};
+        state.transactions.forEach(tx => {
+          if (tx.subGroup && (tx.type === 'Expense' || tx.type === 'Debt Payment')) {
+            const key = tx.category + ' › ' + tx.subGroup;
+            subGroupTotals[key] = (subGroupTotals[key] || 0) + (Number(tx.amount) || 0);
+          }
+        });
+        const totalRules = (state.upiRules || []).length;
+        const activeRules = (state.upiRules || []).filter(r => r.active !== false).length;
+
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold text-slate-900 dark:text-white">UPI Auto-Categorization Rules</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">${activeRules}/${totalRules} active rules · Sub-groups for P2P Transfers, Groceries &amp; Food · Synced to <strong>PulseHub Feed &amp; App Data → UPI Rules</strong></p>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="btn-reapply-upi" class="rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100 dark:border-indigo-900 dark:bg-indigo-950 dark:text-indigo-300">Re-apply to Txns</button>
+                <button type="button" id="btn-export-upi-csv" class="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">Export CSV</button>
+                <button type="button" id="btn-new-upi-rule" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">+ New UPI Rule</button>
+              </div>
+            </div>
+
+            <!-- Sub-Group Spend Summary -->
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+              ${Object.entries(subGroupTotals).map(([label, amt]) => `
+                <div class="rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                  <p class="truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">${esc(label)}</p>
+                  <p class="tabular mt-1 text-lg font-bold text-slate-900 dark:text-white">${fmtINR(amt, 2)}</p>
+                </div>`).join('') || '<div class="col-span-full rounded-xl border border-dashed border-slate-300 p-4 text-xs text-slate-500">Click "Re-apply to Txns" to populate sub-group totals.</div>'}
+            </div>
+
+            <!-- Rules Table -->
+            <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+              <table class="w-full text-left text-xs">
+                <thead class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                  <tr>
+                    <th class="px-4 py-3">UPI Name / Pattern</th>
+                    <th class="px-4 py-3">Match</th>
+                    <th class="px-4 py-3">Parent Category</th>
+                    <th class="px-4 py-3">Sub-Group</th>
+                    <th class="px-4 py-3">Status</th>
+                    <th class="px-4 py-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${(state.upiRules || []).map(r => `
+                    <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
+                      <td class="px-4 py-2.5"><div class="font-semibold text-slate-900 dark:text-slate-100">${esc(r.pattern)}</div><div class="text-[10px] text-slate-500">${esc(r.notes || '')}</div></td>
+                      <td class="px-4 py-2.5 text-[11px] text-slate-500">${esc(r.matchType)}</td>
+                      <td class="px-4 py-2.5"><span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-700 dark:bg-slate-800 dark:text-slate-300">${esc(r.parentCategory)}</span></td>
+                      <td class="px-4 py-2.5"><span class="rounded-full bg-indigo-50 px-2 py-0.5 text-[10px] font-semibold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">${esc(r.subGroup)}</span></td>
+                      <td class="px-4 py-2.5">
+                        <button type="button" data-toggle-upi="${esc(r.id)}" class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${r.active !== false ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-slate-100 text-slate-500 dark:bg-slate-800'}">${r.active !== false ? 'Active' : 'Paused'}</button>
+                      </td>
+                      <td class="whitespace-nowrap px-4 py-2.5 text-right">
+                        <button type="button" data-assign-upi="${esc(r.pattern)}" class="rounded px-2 py-1 text-[11px] font-medium text-indigo-600 hover:bg-indigo-50 dark:text-indigo-400">Edit</button>
+                        <button type="button" data-delete-upi="${esc(r.id)}" class="rounded px-2 py-1 text-[11px] font-medium text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40">Delete</button>
+                      </td>
+                    </tr>`).join('')}
+                </tbody>
+              </table>
+            </div>
+
+            <div class="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-4 text-xs text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
+              <strong>Google Sheet Auto-Sync Ready:</strong> Your <code>UPI Rules</code> tab is live in <strong>PulseHub Feed &amp; App Data</strong> (<code>${esc(state.syncCfg.feedSheetId)}</code>). Open <strong>Sync → Copy Dual-Sheet Code.gs</strong> to mirror new or edited rules bidirectionally, and any new transaction matching a UPI name will auto-fill its Parent Category and Sub-Group.
+            </div>
+          </div>`;
+      }
+
+      // Subscriptions
+      return `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-xl font-bold text-slate-900 dark:text-white">Subscriptions &amp; Trials</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Active recurring: <strong>${fmtINR(m.activeSubsBurn, 2)}/mo</strong> · With Apple TV trial: <strong>${fmtINR(m.activeSubsBurn + m.trialSubsBurn, 2)}/mo</strong></p>
+            </div>
+          </div>
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                <tr>
+                  <th class="px-4 py-3">Service</th>
+                  <th class="px-4 py-3">Status</th>
+                  <th class="px-4 py-3">Cycle</th>
+                  <th class="px-4 py-3">Next Due</th>
+                  <th class="px-4 py-3 text-right">Monthly Eq.</th>
+                  <th class="px-4 py-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${state.subscriptions.map(s => `
+                  <tr>
+                    <td class="px-4 py-2.5"><div class="font-semibold">${esc(s.name)}</div><div class="text-[10px] text-slate-500">${esc(s.notes)}</div></td>
+                    <td class="px-4 py-2.5"><span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${s.status === 'Cancelled' ? 'bg-slate-100 text-slate-500 dark:bg-slate-800' : s.isTrial ? 'bg-amber-50 text-amber-700 dark:bg-amber-950 dark:text-amber-300' : 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300'}">${esc(s.status)}</span></td>
+                    <td class="px-4 py-2.5">${esc(s.cycle)}</td>
+                    <td class="tabular px-4 py-2.5">${esc(s.nextDueDate)}</td>
+                    <td class="tabular px-4 py-2.5 text-right font-semibold">${fmtINR(s.monthlyEq, 2)}</td>
+                    <td class="px-4 py-2.5 text-right">
+                      <button type="button" data-toggle-sub="${s.id}" class="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">${s.status === 'Cancelled' ? 'Restore' : 'Cancel'}</button>
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>`;
+    }
+
+    function renderFreelance() {
+      const m = computeMetrics();
+      if (state.freelanceSub === 'dashboard') {
+        const donePct = ((m.pfDone / m.pfTotal) * 100).toFixed(1);
+        return `
+          <div class="space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h1 class="text-xl font-bold text-slate-900 dark:text-white">Freelance &amp; Portfolio Hub</h1>
+                <p class="text-xs text-slate-500 dark:text-slate-400">Aligned with Marketing Portfolio Task Dashboard (${m.pfDone}/${m.pfTotal} Done · ${donePct}%).</p>
+              </div>
+              <a href="https://akashtyagi154.github.io/marketing-portfolio/" target="_blank" rel="noopener" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">Open Live Portfolio (v1.0.1) ↗</a>
+            </div>
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <p class="text-xs text-slate-500">Portfolio Completion</p>
+                <p class="tabular mt-1 text-2xl font-bold text-emerald-600">${donePct}%</p>
+                <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full bg-emerald-500" style="width:${donePct}%"></div></div>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <p class="text-xs text-slate-500">Tasks by Status</p>
+                <p class="mt-1 text-sm font-bold">${m.pfDone} Done · 5 Planned · 3 Backlog</p>
+                <p class="mt-1 text-[11px] text-slate-500">Next target: P-006 assets &amp; v1.1.0 case studies</p>
+              </div>
+              <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <p class="text-xs text-slate-500">Action Checklist</p>
+                <p class="tabular mt-1 text-2xl font-bold text-indigo-600 dark:text-indigo-400">${m.keepDone}/${m.keepTotal}</p>
+                <p class="mt-1 text-[11px] text-slate-500">Completed across Today / Week / Backlog</p>
+              </div>
+            </div>
+          </div>`;
+      }
+
+      if (state.freelanceSub === 'portfolio') {
+        return `
+          <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <table class="w-full text-left text-xs">
+              <thead class="border-b border-slate-200 bg-slate-50 text-[11px] uppercase tracking-wider text-slate-500 dark:border-slate-800 dark:bg-slate-800/60 dark:text-slate-400">
+                <tr>
+                  <th class="px-4 py-3">Code</th>
+                  <th class="px-4 py-3">Task</th>
+                  <th class="px-4 py-3">Category</th>
+                  <th class="px-4 py-3">Release</th>
+                  <th class="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                ${state.portfolioTasks.map((t, i) => `
+                  <tr>
+                    <td class="px-4 py-2.5 font-mono text-[11px] font-semibold">${esc(t.code)}</td>
+                    <td class="px-4 py-2.5 font-medium">${esc(t.title)}</td>
+                    <td class="px-4 py-2.5 text-slate-500">${esc(t.category)}</td>
+                    <td class="px-4 py-2.5 text-slate-500">${esc(t.release)}</td>
+                    <td class="px-4 py-2.5">
+                      <select data-pf-status="${i}" class="rounded-lg border border-slate-200 bg-white px-2 py-1 text-[11px] font-medium dark:border-slate-700 dark:bg-slate-800">
+                        ${['Done', 'In Progress', 'Planned', 'Backlog'].map(st => `<option value="${st}" ${t.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+                      </select>
+                    </td>
+                  </tr>`).join('')}
+              </tbody>
+            </table>
+          </div>`;
+      }
+
+      if (state.freelanceSub === 'skills') {
+        return `
+          <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+            ${state.skills.map(sk => {
+              const pct = sk.target > 0 ? Math.min(100, (sk.hours / sk.target) * 100) : 0;
+              return `<div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+                <div class="flex items-center justify-between">
+                  <span class="rounded bg-indigo-50 px-2 py-0.5 text-[10px] font-bold text-indigo-700 dark:bg-indigo-950 dark:text-indigo-300">${esc(sk.code)}</span>
+                  <span class="text-[11px] font-semibold text-slate-500">${esc(sk.status)}</span>
+                </div>
+                <h3 class="mt-2 text-sm font-bold">${esc(sk.module)}</h3>
+                <p class="text-xs text-slate-500">${esc(sk.topic)}</p>
+                <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"><div class="h-full bg-indigo-600" style="width:${pct}%"></div></div>
+                <p class="mt-1 text-right text-[11px] text-slate-500">${sk.hours} / ${sk.target} hrs</p>
+              </div>`;
+            }).join('')}
+          </div>`;
+      }
+
+      return `
+        <div class="space-y-2">
+          ${state.keepTasks.map(t => `
+            <label class="flex cursor-pointer items-center gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm hover:bg-slate-50 dark:border-slate-800 dark:bg-slate-900">
+              <input type="checkbox" data-toggle-task="${t.id}" ${t.completed ? 'checked' : ''} class="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+              <span class="flex-1 text-xs font-medium ${t.completed ? 'text-slate-400 line-through' : ''}">${esc(t.title)}</span>
+              <span class="rounded bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:bg-slate-800 dark:text-slate-300">${esc(t.scope)}</span>
+            </label>`).join('')}
+        </div>`;
+    }
+
+    function renderFeedCard(p, compactPreview = false) {
+      const pal = topicPalette[p.topic] || topicPalette['Paid Media'];
+      const saved = (state.feedState.savedIds || []).includes(p.id);
+      const read = (state.feedState.readIds || []).includes(p.id);
+      const visualHeader = p.kind === 'visual'
+        ? `<div class="relative h-28 w-full overflow-hidden bg-gradient-to-br ${pal.bg} p-4 text-white">
+            <div class="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10"></div>
+            <div class="absolute -bottom-8 right-6 h-20 w-20 rounded-full bg-white/10"></div>
+            <div class="relative flex items-center justify-between text-[10px] font-bold uppercase tracking-wider">
+              <span class="rounded-full bg-black/25 px-2 py-0.5 backdrop-blur-sm">${esc(p.format)}</span>
+              <div class="flex items-center gap-1">
+                ${p.isNew ? '<span class="rounded-full bg-emerald-400 px-2 py-0.5 text-emerald-950">NEW</span>' : ''}
+                ${read ? '<span class="rounded-full bg-white/25 px-2 py-0.5">Read</span>' : ''}
+              </div>
+            </div>
+            <p class="relative mt-6 text-[11px] font-semibold text-white/90">${esc(p.source)} · ${esc(p.date)}</p>
+          </div>`
+        : `<div class="h-1.5 w-full ${pal.bar}"></div>`;
+
+      return `
+        <article class="flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:shadow-md dark:border-slate-800 dark:bg-slate-900 ${read ? 'opacity-80' : ''}">
+          ${visualHeader}
+          <div class="flex flex-1 flex-col p-4">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${pal.pill}">${esc(p.topic)}</span>
+              <div class="flex items-center gap-1">
+                ${p.kind !== 'visual' && p.isNew ? '<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">NEW</span>' : ''}
+                <span class="text-[10px] text-slate-400">${esc(p.readTime || 'Brief')}</span>
+              </div>
+            </div>
+            <h3 class="mt-2 line-clamp-2 text-sm font-bold leading-snug text-slate-900 dark:text-white">${esc(p.title)}</h3>
+            <p class="mt-1.5 line-clamp-3 flex-1 text-xs leading-relaxed text-slate-600 dark:text-slate-300">${esc(p.summary)}</p>
+            ${!compactPreview && p.kind !== 'visual' && p.takeaways && p.takeaways.length ? `<ul class="mt-2 space-y-1 border-t border-slate-100 pt-2 text-[11px] text-slate-500 dark:border-slate-800 dark:text-slate-400">${p.takeaways.slice(0, 2).map(tk => `<li class="truncate">• ${esc(tk)}</li>`).join('')}</ul>` : ''}
+            <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 dark:border-slate-800">
+              <button type="button" data-read-brief="${esc(p.id)}" class="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400">Read brief →</button>
+              <div class="flex items-center gap-1">
+                <button type="button" data-toggle-save="${esc(p.id)}" class="rounded-lg px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800 ${saved ? 'text-amber-500' : 'text-slate-400'}" title="Save/Bookmark">${saved ? '★' : '☆'}</button>
+                <button type="button" data-toggle-read="${esc(p.id)}" class="rounded-lg px-2 py-1 text-xs hover:bg-slate-100 dark:hover:bg-slate-800 ${read ? 'text-emerald-600' : 'text-slate-400'}" title="Toggle Read">${read ? '✓' : '○'}</button>
+                ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" class="rounded-lg px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" title="Open Original">↗</a>` : ''}
+              </div>
+            </div>
+          </div>
+        </article>`;
+    }
+
+    function renderFeed() {
+      const m = computeMetrics();
+      const all = allFeedPosts();
+      const topics = ['All', 'Paid Media', 'Analytics & GEO', 'Finance', 'AI & Tech'];
+      const formats = ['All', 'Guide', 'Tutorial', 'News', 'Tool'];
+      const q = state.feedSearch.trim().toLowerCase();
+
+      const filtered = all.filter(p => {
+        const isSaved = (state.feedState.savedIds || []).includes(p.id);
+        const isRead = (state.feedState.readIds || []).includes(p.id);
+        if (state.feedFilterTab === 'saved' && !isSaved) return false;
+        if (state.feedFilterTab === 'unread' && isRead) return false;
+        if (state.feedTopic !== 'All' && p.topic !== state.feedTopic) return false;
+        if (state.feedFormat !== 'All' && p.format !== state.feedFormat) return false;
+        if (q && !(p.title + ' ' + p.summary + ' ' + p.source + ' ' + (p.tags || []).join(' ')).toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      return `
+        <div class="space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-xl font-bold text-slate-900 dark:text-white">Curated Knowledge Feed</h1>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${all.length} verified posts (incl. 4 new Dec 28 syncs) · ${m.feedUnread} unread · ${m.feedSaved} saved</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900">
+                <button type="button" data-feed-view="cards" class="rounded-md px-2.5 py-1 text-xs font-medium ${state.feedView === 'cards' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">Cards</button>
+                <button type="button" data-feed-view="compact" class="rounded-md px-2.5 py-1 text-xs font-medium ${state.feedView === 'compact' ? 'bg-indigo-600 text-white' : 'text-slate-600 dark:text-slate-300'}">Compact</button>
+              </div>
+              <button type="button" data-open-quick="post" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">+ Add Post</button>
+            </div>
+          </div>
+
+          <!-- Toolbar -->
+          <div class="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+                ${[['all', `For You (${all.length})`], ['unread', `Unread (${m.feedUnread})`], ['saved', `Saved (${m.feedSaved})`]].map(([id, lbl]) => `
+                  <button type="button" data-feed-tab="${id}" class="rounded-md px-2.5 py-1 text-xs font-semibold ${state.feedFilterTab === id ? 'bg-white text-indigo-700 shadow-sm dark:bg-slate-900 dark:text-indigo-300' : 'text-slate-600 dark:text-slate-300'}">${lbl}</button>`).join('')}
+              </div>
+              <div class="flex flex-1 flex-wrap items-center justify-end gap-2">
+                <input id="feed-search-input" type="search" value="${esc(state.feedSearch)}" placeholder="Search topics, tools, sources..." class="min-w-[200px] rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800" />
+                <select id="feed-format-select" class="rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-800">
+                  ${formats.map(f => `<option value="${f}" ${state.feedFormat === f ? 'selected' : ''}>${f === 'All' ? 'All Formats' : f}</option>`).join('')}
+                </select>
+              </div>
+            </div>
+            <div class="no-scrollbar flex items-center gap-1.5 overflow-x-auto">
+              ${topics.map(tp => `<button type="button" data-feed-topic="${esc(tp)}" class="shrink-0 rounded-full px-3 py-1 text-xs font-semibold transition ${state.feedTopic === tp ? 'bg-slate-900 text-white dark:bg-indigo-600' : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'}">${esc(tp)}</button>`).join('')}
+            </div>
+          </div>
+
+          ${filtered.length === 0
+            ? `<div class="rounded-2xl border border-dashed border-slate-300 p-10 text-center text-xs text-slate-500 dark:border-slate-700">No posts match your filters. Try clearing your search or switching topic.</div>`
+            : state.feedView === 'cards'
+              ? `<div class="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">${filtered.map(p => renderFeedCard(p)).join('')}</div>`
+              : `<div class="divide-y divide-slate-200 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+                  ${filtered.map(p => {
+                    const pal = topicPalette[p.topic] || topicPalette['Paid Media'];
+                    const saved = (state.feedState.savedIds || []).includes(p.id);
+                    const read = (state.feedState.readIds || []).includes(p.id);
+                    return `<div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 ${read ? 'opacity-70' : ''}">
+                      <div class="min-w-0 flex-1">
+                        <div class="flex items-center gap-2">
+                          <span class="rounded-full px-2 py-0.5 text-[10px] font-semibold ${pal.pill}">${esc(p.topic)}</span>
+                          ${p.isNew ? '<span class="rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">NEW</span>' : ''}
+                          <span class="text-[10px] text-slate-400">${esc(p.source)} · ${esc(p.date)}</span>
+                        </div>
+                        <button type="button" data-read-brief="${esc(p.id)}" class="mt-1 block text-left text-xs font-bold text-slate-900 hover:text-indigo-600 dark:text-white">${esc(p.title)}</button>
+                      </div>
+                      <div class="flex items-center gap-1">
+                        <button type="button" data-toggle-save="${esc(p.id)}" class="rounded px-2 py-1 text-xs ${saved ? 'text-amber-500' : 'text-slate-400'}">${saved ? '★' : '☆'}</button>
+                        <button type="button" data-toggle-read="${esc(p.id)}" class="rounded px-2 py-1 text-xs ${read ? 'text-emerald-600' : 'text-slate-400'}">${read ? '✓' : '○'}</button>
+                        ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" class="rounded px-2 py-1 text-xs text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">↗</a>` : ''}
+                      </div>
+                    </div>`;
+                  }).join('')}
+                </div>`}
+        </div>`;
+    }
+
+    // =========================================================================
+    // Modals (Read Brief, Quick Add, Sync, Data/Export)
+    // =========================================================================
+    function openModal(html) {
+      const root = document.getElementById('modal-root');
+      root.innerHTML = `<div class="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl dark:border-slate-800 dark:bg-slate-900 sm:p-6">${html}</div>`;
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+      root.innerHTML = '';
+    }
+
+    function openBriefModal(postId) {
+      const p = allFeedPosts().find(x => x.id === postId);
+      if (!p) return;
+      const pal = topicPalette[p.topic] || topicPalette['Paid Media'];
+      const isCustom = state.customFeedPosts.some(x => x.id === p.id);
+      openModal(`
+        <div class="flex items-start justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="rounded-full px-2.5 py-0.5 text-[10px] font-semibold ${pal.pill}">${esc(p.topic)}</span>
+            <span class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">${esc(p.format)}</span>
+            ${p.isNew ? '<span class="rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300">NEW · Dec 28 Sync</span>' : ''}
+          </div>
+          <button type="button" data-close-modal="1" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+        <h2 class="mt-3 text-lg font-bold text-slate-900 dark:text-white">${esc(p.title)}</h2>
+        <p class="mt-1 text-xs text-slate-500">${esc(p.source)} · ${esc(p.date)} · ${esc(p.readTime || 'Brief')}</p>
+        <p class="mt-4 text-sm leading-relaxed text-slate-700 dark:text-slate-300">${esc(p.summary)}</p>
+        ${p.takeaways && p.takeaways.length ? `
+          <div class="mt-4 rounded-xl bg-slate-50 p-4 dark:bg-slate-800/60">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Key Takeaways</h3>
+            <ul class="mt-2 space-y-1.5 text-xs text-slate-700 dark:text-slate-200">
+              ${p.takeaways.map(tk => `<li class="flex gap-2"><span class="text-indigo-500">•</span><span>${esc(tk)}</span></li>`).join('')}
+            </ul>
+          </div>` : ''}
+        ${p.action ? `
+          <div class="mt-4 rounded-xl border border-indigo-200 bg-indigo-50/70 p-3.5 text-xs text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">
+            <strong>Apply this next:</strong> ${esc(p.action)}
+          </div>` : ''}
+        <div class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <div class="flex items-center gap-2">
+            ${p.url ? `<a href="${esc(p.url)}" target="_blank" rel="noopener" class="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700">Open Original ↗</a>` : ''}
+            ${p.url ? `<button type="button" data-copy-text="${esc(p.url)}" class="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Copy Link</button>` : ''}
+          </div>
+          ${isCustom ? `<button type="button" data-delete-post="${esc(p.id)}" class="rounded-lg px-3 py-1.5 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50">Delete</button>` : ''}
+        </div>`);
+    }
+
+    function openQuickAddModal(mode = 'tx') {
+      openModal(`
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Quick Add</h2>
+          <button type="button" data-close-modal="1" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+        <div class="mt-3 flex gap-1.5">
+          <button type="button" data-qa-tab="tx" class="rounded-lg px-3 py-1.5 text-xs font-semibold ${mode === 'tx' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">Transaction</button>
+          <button type="button" data-qa-tab="post" class="rounded-lg px-3 py-1.5 text-xs font-semibold ${mode === 'post' ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'}">Feed Post / Bookmark</button>
+        </div>
+        ${mode === 'tx' ? `
+          <form id="form-add-tx" class="mt-4 space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block"><span class="text-slate-500">Date</span><input name="date" type="date" value="${TODAY}" required class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /></label>
+              <label class="block"><span class="text-slate-500">Amount (₹)</span><input name="amount" type="number" step="0.01" min="0.01" required placeholder="0.00" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /></label>
+            </div>
+            <label class="block"><span class="text-slate-500">Description / UPI Name</span><input id="qa-tx-desc" name="description" required placeholder="e.g., Kunal Walia or Blinkit" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /><span id="qa-upi-match-hint" class="mt-1 hidden text-[10px] font-semibold text-emerald-600 dark:text-emerald-400"></span></label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block"><span class="text-slate-500">Category</span><input id="qa-tx-cat" name="category" value="P2P Transfer" required list="cat-options" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /><datalist id="cat-options"><option value="P2P Transfer"></option><option value="P2P / Local Store"></option><option value="Groceries"></option><option value="Food & Dining"></option><option value="Subscriptions"></option><option value="Utilities"></option><option value="Debt / EMI"></option></datalist></label>
+              <label class="block"><span class="text-slate-500">Type</span><select name="type" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"><option>Expense</option><option>Debt Payment</option><option>Earned Income</option><option>Debt Disbursement</option><option>Self Transfer</option><option>Refund</option></select></label>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block"><span class="text-slate-500">Sub-Group</span><input id="qa-tx-sub" name="subGroup" placeholder="e.g., Friends & Family" list="subgroup-options" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /><datalist id="subgroup-options"><option value="Friends & Family"></option><option value="Rent / Household"></option><option value="Local Kirana / Store"></option><option value="Split Bill / Settlement"></option><option value="Misc / Daily Cash"></option><option value="Quick Commerce (Blinkit)"></option><option value="Supermarket / Mart"></option><option value="Fresh Produce / Dairy"></option><option value="Pantry & Essentials"></option><option value="Meals & Takeout"></option><option value="Snacks & Bakery"></option></datalist></label>
+              <label class="block"><span class="text-slate-500">Account</span><input name="account" value="slice xx5510" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /></label>
+            </div>
+            <label class="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300"><input type="checkbox" name="saveRule" value="1" class="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600" /> Save as auto-categorization rule for future transactions with this UPI name</label>
+            <button type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700">Save Transaction</button>
+          </form>` : `
+          <form id="form-add-post" class="mt-4 space-y-3 text-xs">
+            <label class="block"><span class="text-slate-500">Title</span><input name="title" required placeholder="Article or tutorial title" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /></label>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block"><span class="text-slate-500">Topic</span><select name="topic" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"><option>Paid Media</option><option>Analytics &amp; GEO</option><option>Finance</option><option>AI &amp; Tech</option></select></label>
+              <label class="block"><span class="text-slate-500">Format</span><select name="format" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"><option>Guide</option><option>Tutorial</option><option>News</option><option>Tool</option></select></label>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <label class="block"><span class="text-slate-500">Source</span><input name="source" placeholder="e.g., Search Engine Land" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /></label>
+              <label class="block"><span class="text-slate-500">URL (optional)</span><input name="url" type="url" placeholder="https://..." class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /></label>
+            </div>
+            <label class="block"><span class="text-slate-500">Summary</span><textarea name="summary" rows="3" required placeholder="Short takeaway or note..." class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800"></textarea></label>
+            <button type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700">Save to Feed</button>
+          </form>`}
+      `);
+    }
+
+    function openSyncModal() {
+      openModal(`
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Dual-Sheet Apps Script Sync Bridge</h2>
+          <button type="button" data-close-modal="1" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Connects both your <strong>Finance &amp; Investments Tracker</strong> and <strong>PulseHub Feed &amp; App Data</strong> sheets via your private Google Apps Script Web App URL.</p>
+        <div class="mt-4 space-y-3 text-xs">
+          <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/60">
+            <div><strong>Finance Sheet:</strong> <code class="text-[11px]">${esc(state.syncCfg.financeSheetId)}</code></div>
+            <div class="mt-1"><strong>Feed Sheet:</strong> <code class="text-[11px]">${esc(state.syncCfg.feedSheetId)}</code></div>
+            <div class="mt-1"><strong>Gmail Labels:</strong> ${esc(state.syncCfg.gmailLabels.join(' · '))}</div>
+          </div>
+          <label class="block">
+            <span class="font-medium text-slate-600 dark:text-slate-300">Apps Script Web App URL</span>
+            <input id="sync-url-input" type="url" value="${esc(state.syncCfg.appsScriptUrl)}" placeholder="https://script.google.com/macros/s/.../exec" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" />
+          </label>
+          <div class="flex gap-2">
+            <button type="button" id="btn-save-sync-url" class="flex-1 rounded-lg bg-indigo-600 py-2 font-semibold text-white hover:bg-indigo-700">Save URL</button>
+            <button type="button" id="btn-copy-codegs" class="rounded-lg border border-slate-200 px-3 py-2 font-semibold hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">Copy Dual-Sheet Code.gs</button>
+          </div>
+          <details class="rounded-xl border border-slate-200 p-3 dark:border-slate-800">
+            <summary class="cursor-pointer font-semibold text-slate-700 dark:text-slate-200">Preview dual-sheet Code.gs</summary>
+            <pre class="mt-2 max-h-48 overflow-auto rounded-lg bg-slate-900 p-3 text-[10px] text-slate-100">${esc(APPS_SCRIPT_CODE)}</pre>
+          </details>
+        </div>`);
+    }
+
+    function openDataModal() {
+      openModal(`
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">Data Backup &amp; Restore</h2>
+          <button type="button" data-close-modal="1" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+        <div class="mt-3 rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-900 dark:border-indigo-900 dark:bg-indigo-950/40 dark:text-indigo-200">
+          <strong>GitHub Pages Hosting:</strong> Data lives locally in your browser (<code>localStorage</code>) and can be synced with your Google Sheets via the <strong>Sync</strong> bridge. Export a JSON backup anytime before updating <code>index.html</code> on GitHub Pages.
+        </div>
+        <div class="mt-4 space-y-2.5 text-xs">
+          <button type="button" id="btn-export-json" class="w-full rounded-xl bg-indigo-600 py-2.5 font-semibold text-white hover:bg-indigo-700">Export Full JSON Backup</button>
+          <label class="block cursor-pointer rounded-xl border border-dashed border-slate-300 px-4 py-3 text-center font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800">
+            Import JSON Backup
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+          <button type="button" id="btn-reset-state" class="w-full rounded-xl border border-rose-200 py-2 font-semibold text-rose-600 hover:bg-rose-50 dark:border-rose-900 dark:hover:bg-rose-950/40">Reset to Dec 28 Synced Baseline</button>
+        </div>`);
+    }
+
+    function openUpiRuleModal(prefillPattern = '') {
+      const existing = prefillPattern ? (state.upiRules || []).find(r => r.pattern.toLowerCase() === prefillPattern.toLowerCase()) : null;
+      const catVal = existing ? existing.parentCategory : 'P2P Transfer';
+      const subVal = existing ? existing.subGroup : 'Friends & Family';
+      const matchVal = existing ? existing.matchType : 'contains';
+      const notesVal = existing ? existing.notes : '';
+      openModal(`
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-bold text-slate-900 dark:text-white">${existing ? 'Edit UPI Rule' : 'Assign UPI Sub-Group Rule'}</h2>
+          <button type="button" data-close-modal="1" class="rounded-lg p-1 text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">✕</button>
+        </div>
+        <p class="mt-1 text-xs text-slate-500">Future transactions matching this UPI name will automatically get the assigned Parent Category &amp; Sub-Group.</p>
+        <form id="form-save-upi" class="mt-4 space-y-3 text-xs">
+          <label class="block"><span class="text-slate-500">UPI Name / Merchant Pattern</span><input name="pattern" value="${esc(prefillPattern)}" required placeholder="e.g., Kunal Walia or BLINK COMMERCE" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /></label>
+          <div class="grid grid-cols-2 gap-3">
+            <label class="block"><span class="text-slate-500">Parent Category</span><select name="parentCategory" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
+              ${['P2P Transfer', 'P2P / Local Store', 'Groceries', 'Food & Dining', 'Utilities', 'Subscriptions', 'Retail / Shopping'].map(c => `<option value="${esc(c)}" ${catVal === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}
+            </select></label>
+            <label class="block"><span class="text-slate-500">Match Type</span><select name="matchType" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800">
+              <option value="contains" ${matchVal === 'contains' ? 'selected' : ''}>Contains (Recommended)</option>
+              <option value="exact" ${matchVal === 'exact' ? 'selected' : ''}>Exact Match</option>
+            </select></label>
+          </div>
+          <label class="block"><span class="text-slate-500">Sub-Group</span><input name="subGroup" value="${esc(subVal)}" required list="upi-sub-list" placeholder="e.g., Friends & Family or Quick Commerce (Blinkit)" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /><datalist id="upi-sub-list"><option value="Friends & Family"></option><option value="Rent / Household"></option><option value="Local Kirana / Store"></option><option value="Split Bill / Settlement"></option><option value="Misc / Daily Cash"></option><option value="Quick Commerce (Blinkit)"></option><option value="Supermarket / Mart"></option><option value="Fresh Produce / Dairy"></option><option value="Pantry & Essentials"></option><option value="Meals & Takeout"></option><option value="Snacks & Bakery"></option></datalist></label>
+          <label class="block"><span class="text-slate-500">Notes (optional)</span><input name="notes" value="${esc(notesVal)}" placeholder="Reason or reminder" class="mt-1 w-full rounded-lg border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-800" /></label>
+          <button type="submit" class="w-full rounded-xl bg-indigo-600 py-2.5 text-xs font-semibold text-white hover:bg-indigo-700">Save Rule &amp; Apply to Existing Transactions</button>
+        </form>`);
+    }
+
+    // =========================================================================
+    // Render Orchestrator & Chart Init
+    // =========================================================================
+    function renderCharts() {
+      destroyCharts();
+      const canvas = document.getElementById('chart-overview');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const isDark = state.theme === 'dark';
+      const tickColor = isDark ? '#94a3b8' : '#64748b';
+      const gridColor = isDark ? 'rgba(148,163,184,0.12)' : 'rgba(15,23,42,0.06)';
+      charts.overview = new Chart(canvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: BASELINE_MONTHLY.map(m => m.month),
+          datasets: [
+            { label: 'Inflows (incl. borrow)', data: BASELINE_MONTHLY.map(m => m.inflows), backgroundColor: '#10b981', borderRadius: 6 },
+            { label: 'Expenses', data: BASELINE_MONTHLY.map(m => m.expenses), backgroundColor: '#f59e0b', borderRadius: 6 },
+            { label: 'Debt Repaid', data: BASELINE_MONTHLY.map(m => m.debt), backgroundColor: '#e11d48', borderRadius: 6 }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: tickColor, font: { size: 11 } } } },
+          scales: {
+            x: { ticks: { color: tickColor }, grid: { display: false } },
+            y: { ticks: { color: tickColor, callback: v => '₹' + (v / 1000).toFixed(0) + 'k' }, grid: { color: gridColor } }
+          }
+        }
+      });
+    }
+
+    function render() {
+      applyTheme();
+      renderNav();
+      renderAlertBanner();
+      const main = document.getElementById('main-content');
+      if (state.activeTab === 'overview') main.innerHTML = renderOverview();
+      else if (state.activeTab === 'finance') main.innerHTML = renderFinance();
+      else if (state.activeTab === 'freelance') main.innerHTML = renderFreelance();
+      else main.innerHTML = renderFeed();
+      renderCharts();
+    }
+
+    // =========================================================================
+    // Event Delegation
+    // =========================================================================
+    document.addEventListener('click', (e) => {
+      const t = e.target.closest('button, a');
+      if (!t) {
+        if (e.target.id === 'modal-root') closeModal();
+        return;
+      }
+
+      if (t.dataset.nav) {
+        state.activeTab = t.dataset.nav;
+        saveState(); render(); window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (t.dataset.sub) {
+        const [tab, sub] = t.dataset.sub.split(':');
+        state.activeTab = tab;
+        if (tab === 'finance') state.financeSub = sub;
+        if (tab === 'freelance') state.freelanceSub = sub;
+        saveState(); render();
+      } else if (t.dataset.gotoSubs) {
+        state.activeTab = 'finance'; state.financeSub = 'subscriptions'; saveState(); render();
+      } else if (t.id === 'btn-theme') {
+        state.theme = state.theme === 'dark' ? 'light' : 'dark'; saveState(); render();
+      } else if (t.id === 'btn-sync') {
+        openSyncModal();
+      } else if (t.id === 'btn-data') {
+        openDataModal();
+      } else if (t.id === 'btn-quick-add') {
+        openQuickAddModal('tx');
+      } else if (t.dataset.openQuick) {
+        openQuickAddModal(t.dataset.openQuick);
+      } else if (t.dataset.qaTab) {
+        openQuickAddModal(t.dataset.qaTab);
+      } else if (t.dataset.closeModal) {
+        closeModal();
+      } else if (t.dataset.readBrief) {
+        openBriefModal(t.dataset.readBrief);
+      } else if (t.dataset.toggleSave) {
+        const id = t.dataset.toggleSave;
+        const arr = state.feedState.savedIds || [];
+        state.feedState.savedIds = arr.includes(id) ? arr.filter(x => x !== id) : [...arr, id];
+        saveState(); render();
+      } else if (t.dataset.toggleRead) {
+        const id = t.dataset.toggleRead;
+        const arr = state.feedState.readIds || [];
+        state.feedState.readIds = arr.includes(id) ? arr.filter(x => x !== id) : [...arr, id];
+        saveState(); render();
+      } else if (t.dataset.deletePost) {
+        state.customFeedPosts = state.customFeedPosts.filter(x => x.id !== t.dataset.deletePost);
+        saveState(); closeModal(); render(); toast('Removed custom post.');
+      } else if (t.dataset.feedTab) {
+        state.feedFilterTab = t.dataset.feedTab; saveState(); render();
+      } else if (t.dataset.feedTopic) {
+        state.feedTopic = t.dataset.feedTopic; saveState(); render();
+      } else if (t.dataset.feedView) {
+        state.feedView = t.dataset.feedView; saveState(); render();
+      } else if (t.dataset.strategy) {
+        state.payoffStrategy = t.dataset.strategy; saveState(); render();
+      } else if (t.dataset.toggleSub) {
+        const s = state.subscriptions.find(x => x.id === t.dataset.toggleSub);
+        if (s) { s.status = s.status === 'Cancelled' ? (s.isTrial ? 'Trial' : 'Active') : 'Cancelled'; saveState(); render(); toast(`Updated ${s.name}`); }
+      } else if (t.id === 'btn-autofill-budget') {
+        state.budgets.forEach(b => { b.planned = b.suggested || 500; });
+        saveState(); render(); toast('Starter monthly budget caps applied!');
+      } else if (t.id === 'btn-export-csv') {
+        const hdr = ['Date', 'Description', 'Category', 'Type', 'Account', 'Amount', 'Ref ID'];
+        const csv = [hdr.join(','), ...state.transactions.map(x => [x.date, `"${(x.description || '').replace(/"/g, '""')}"`, x.category, x.type, x.account, x.amount, x.refId].join(','))].join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        a.download = `pulsehub-transactions-${TODAY}.csv`;
+        a.click();
+        toast('CSV exported!');
+      } else if (t.id === 'btn-save-sync-url') {
+        state.syncCfg.appsScriptUrl = document.getElementById('sync-url-input').value.trim();
+        saveState(); toast('Apps Script URL saved locally.');
+      } else if (t.id === 'btn-copy-codegs' || t.dataset.copyText) {
+        const txt = t.id === 'btn-copy-codegs' ? APPS_SCRIPT_CODE : t.dataset.copyText;
+        (navigator.clipboard ? navigator.clipboard.writeText(txt) : Promise.reject()).catch(() => {
+          const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+        });
+        toast(t.id === 'btn-copy-codegs' ? 'Dual-sheet Code.gs copied!' : 'Link copied!');
+      } else if (t.id === 'btn-export-json') {
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' }));
+        a.download = `pulsehub-v4-backup-${TODAY}.json`;
+        a.click();
+        toast('JSON backup exported!');
+      } else if (t.id === 'btn-new-upi-rule') {
+        openUpiRuleModal('');
+      } else if (t.dataset.assignUpi) {
+        openUpiRuleModal(t.dataset.assignUpi);
+      } else if (t.id === 'btn-reapply-upi') {
+        applyUpiRulesToAll(false); saveState(); render();
+      } else if (t.dataset.toggleUpi) {
+        const r = state.upiRules.find(x => x.id === t.dataset.toggleUpi);
+        if (r) { r.active = r.active === false; r.updatedAt = TODAY; saveState(); render(); toast(`Rule ${r.active ? 'activated' : 'paused'}.`); }
+      } else if (t.dataset.deleteUpi) {
+        state.upiRules = state.upiRules.filter(x => x.id !== t.dataset.deleteUpi);
+        saveState(); render(); toast('UPI rule deleted.');
+      } else if (t.id === 'btn-export-upi-csv') {
+        const hdr = ['UPI Name / Pattern', 'Match Type', 'Parent Category', 'Sub-Group', 'Active', 'Updated At', 'Notes'];
+        const csv = [hdr.join(','), ...(state.upiRules || []).map(r => [`"${r.pattern.replace(/"/g, '""')}"`, r.matchType, `"${r.parentCategory}"`, `"${r.subGroup}"`, r.active !== false ? 'TRUE' : 'FALSE', r.updatedAt || TODAY, `"${(r.notes || '').replace(/"/g, '""')}"`].join(','))].join('\n');
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+        a.download = `pulsehub-upi-rules-${TODAY}.csv`;
+        a.click();
+        toast('UPI Rules CSV exported (ready for Google Sheet paste)!');
+      } else if (t.id === 'btn-reset-state') {
+        state = getDefaultState(); saveState(); closeModal(); render(); toast('Reset to Dec 28 synced baseline.');
+      }
+    });
+
+    document.addEventListener('change', (e) => {
+      const el = e.target;
+      if (el.dataset.toggleTask) {
+        const task = state.keepTasks.find(x => x.id === el.dataset.toggleTask);
+        if (task) { task.completed = el.checked; saveState(); render(); }
+      } else if (el.dataset.budgetIdx !== undefined) {
+        state.budgets[Number(el.dataset.budgetIdx)].planned = Math.max(0, Number(el.value) || 0);
+        saveState(); render();
+      } else if (el.dataset.pfStatus !== undefined) {
+        state.portfolioTasks[Number(el.dataset.pfStatus)].status = el.value;
+        saveState(); render(); toast('Portfolio task updated.');
+      } else if (el.id === 'tx-type-filter') {
+        state.txTypeFilter = el.value; saveState(); render();
+      } else if (el.id === 'tx-cat-filter') {
+        state.txCatFilter = el.value; saveState(); render();
+      } else if (el.id === 'feed-format-select') {
+        state.feedFormat = el.value; saveState(); render();
+      } else if (el.id === 'input-import-json' && el.files && el.files[0]) {
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const data = JSON.parse(reader.result);
+            state = { ...getDefaultState(), ...data };
+            saveState(); closeModal(); render(); toast('Backup imported successfully!');
+          } catch (err) { toast('Invalid JSON backup file.', 'error'); }
+        };
+        reader.readAsText(el.files[0]);
+      }
+    });
+
+    document.addEventListener('input', (e) => {
+      const el = e.target;
+      if (el.id === 'tx-search-input') { state.txSearch = el.value; render(); document.getElementById('tx-search-input')?.focus(); }
+      else if (el.id === 'feed-search-input') { state.feedSearch = el.value; render(); document.getElementById('feed-search-input')?.focus(); }
+      else if (el.id === 'payoff-extra-slider') { state.payoffExtra = Number(el.value) || 0; render(); }
+      else if (el.id === 'qa-tx-desc') {
+        const matched = matchUpiRule(el.value);
+        const hint = document.getElementById('qa-upi-match-hint');
+        if (matched && hint) {
+          document.getElementById('qa-tx-cat').value = matched.parentCategory;
+          document.getElementById('qa-tx-sub').value = matched.subGroup;
+          hint.textContent = `Auto-matched rule: ${matched.parentCategory} › ${matched.subGroup}`;
+          hint.classList.remove('hidden');
+        } else if (hint) {
+          hint.classList.add('hidden');
+        }
+      }
+    });
+
+    document.addEventListener('submit', (e) => {
+      if (e.target.id === 'form-add-tx') {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.transactions.unshift({
+          id: 'tx_' + Date.now(),
+          date: fd.get('date'),
+          description: fd.get('description'),
+          category: fd.get('category'),
+          type: fd.get('type'),
+          account: fd.get('account') || 'slice xx5510',
+          amount: Number(fd.get('amount')) || 0,
+          currency: 'INR',
+          refId: 'MANUAL-' + String(Date.now()).slice(-6),
+          subGroup: String(fd.get('subGroup') || '').trim(),
+          notes: 'Added in PulseHub v4.1'
+        });
+        const newTx = state.transactions[0];
+        if (fd.get('saveRule') && newTx.subGroup) {
+          upsertUpiRule({ pattern: newTx.description, parentCategory: newTx.category, subGroup: newTx.subGroup, notes: 'Saved during Quick Add' });
+        } else {
+          const rule = matchUpiRule(newTx.description);
+          if (rule && !newTx.subGroup) {
+            newTx.category = rule.parentCategory;
+            newTx.subGroup = rule.subGroup;
+            newTx.autoMatched = true;
+          }
+        }
+        saveState(); closeModal(); state.activeTab = 'finance'; state.financeSub = 'transactions'; render(); toast(fd.get('saveRule') ? 'Transaction added & UPI rule saved!' : 'Transaction added!');
+      } else if (e.target.id === 'form-save-upi') {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        upsertUpiRule({
+          pattern: fd.get('pattern'),
+          matchType: fd.get('matchType'),
+          parentCategory: fd.get('parentCategory'),
+          subGroup: fd.get('subGroup'),
+          notes: fd.get('notes')
+        });
+        const count = applyUpiRulesToAll(true);
+        saveState(); closeModal(); state.activeTab = 'finance'; state.financeSub = 'upi-rules'; render();
+        toast(`UPI rule saved! Updated ${count} matching transaction${count === 1 ? '' : 's'}.`);
+      } else if (e.target.id === 'form-add-post') {
+        e.preventDefault();
+        const fd = new FormData(e.target);
+        state.customFeedPosts.unshift({
+          id: 'cp-' + Date.now(),
+          title: fd.get('title'),
+          topic: fd.get('topic'),
+          format: fd.get('format'),
+          kind: 'text',
+          isNew: true,
+          source: fd.get('source') || 'Saved Note',
+          date: TODAY,
+          readTime: 'Custom Note',
+          url: fd.get('url') || '',
+          summary: fd.get('summary'),
+          takeaways: [],
+          tags: [fd.get('topic')]
+        });
+        saveState(); closeModal(); state.activeTab = 'feed'; render(); toast('Post added to your feed!');
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
+      if (e.key === 'n' || e.key === 'N') { e.preventDefault(); openQuickAddModal('tx'); }
+      else if (e.key === '/') {
+        e.preventDefault();
+        state.activeTab = 'finance'; state.financeSub = 'transactions'; render();
+        setTimeout(() => document.getElementById('tx-search-input')?.focus(), 50);
+      } else if (e.key === 'Escape') closeModal();
+    });
+
+    render();
+  </script>
+</body>
+</html>
